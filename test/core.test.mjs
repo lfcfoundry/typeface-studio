@@ -7,6 +7,7 @@ import { generateFamily,PRINTABLE_ASCII,validateGlyph } from '../src/core/genera
 import { editGlyphPoint,editMetrics,restoreGenerated } from '../src/core/editor.js';
 import { buildFont } from '../src/core/font-export.js';
 import { saveProject,loadLatestProject } from '../src/core/persistence.js';
+import { missingCodepoints } from '../src/core/coverage.js';
 import { parseFont } from 'fontsketch/core';
 import { DEFAULT_PARAMS } from '../src/core/model.js';
 import { initMood } from '../src/core/mood.js';
@@ -219,4 +220,54 @@ test('switching to Drawn letters rebuilds the drawn preview and keeps its font f
 test('without extras the drawn set stays at 95 letters plus the accent example', () => {
   const p = createProject({ family: 'Test Foundry', prompt: 'a sans' }); p.design = { ...p.design, ...interpretPrompt('a sans').settings, noExtras: true };
   assert.equal(generateFamily(p).glyphOrder.length, 98);
+});
+
+test('extended glyphs can be added to a saved project, kept on regeneration, and exported with Unicode mappings', () => {
+  const project = createProject({ family: 'Extended Test', prompt: 'a rounded sans' });
+  project.design = { ...project.design, ...interpretPrompt(project.description.original).settings, noExtras: true };
+  generateFamily(project);
+  assert.equal(project.glyphOrder.length, 98);
+  project.glyphs.u0041.manualEdited = true;
+
+  const expanded = structuredClone(project);
+  expanded.design.noExtras = false;
+  generateFamily(expanded, { replaceManual: false });
+  assert.equal(expanded.glyphOrder.length, 332);
+  assert.equal(expanded.design.noExtras, false);
+  assert.equal(expanded.glyphs.u0041.manualEdited, true);
+  for (const ch of Array.from('Crème brûlée · façade · ø Ø · Ł ł · €')) {
+    if (/\s/.test(ch)) continue;
+    assert.ok(expanded.glyphOrder.some(id => expanded.glyphs[id].unicode === ch.codePointAt(0)), `missing ${ch}`);
+  }
+
+  const restored = deserializeProject(serializeProject(expanded));
+  assert.equal(restored.glyphOrder.length, 332);
+  const parsed = parseFont(buildFont(restored, 'Regular').bytes);
+  const unicode = new Set(Object.values(parsed.glyphs).flatMap(g => g.unicodes || []));
+  assert.equal(unicode.size, 331, 'exported cmap contains all 331 mapped codepoints');
+  for (let cp=0x00a0;cp<=0x017f;cp++) assert.ok(unicode.has(cp), `exported cmap retains U+${cp.toString(16)}`);
+  for (const cp of [0x2011,0x2013,0x2014,0x2018,0x2019,0x201a,0x201c,0x201d,0x201e,0x2022,0x2026,0x20ac]) assert.ok(unicode.has(cp), `exported cmap retains U+${cp.toString(16)}`);
+  assert.ok(unicode.has(0x0141), 'exported cmap retains the Polish L-stroke mapping');
+
+  generateFamily(restored, { replaceManual: false });
+  assert.equal(restored.glyphOrder.length, 332, 'regeneration keeps the expanded inventory');
+  assert.equal(restored.glyphs.u0041.manualEdited, true, 'regeneration keeps the manual glyph edit');
+});
+
+test('the preview exposes the extended-set action and specimen coverage status', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.ok(src.includes('id="specimenCoverage"'), 'specimen status is present');
+  assert.ok(src.includes("case'add-extended-glyphs':addExtendedGlyphs()"), 'the add glyphs action is wired');
+  assert.ok(src.includes("if(t.id==='specimen'){t.dataset.edited='1';fitSpecimen();updateSpecimenCoverage();}"), 'typing in the specimen refreshes coverage feedback');
+  assert.ok(src.includes("S.letters=e.target.closest('[data-l]').dataset.l;updateSpecimenCoverage();"), 'switching to Drawn letters reveals the add action');
+  assert.ok(src.includes("full.design.noExtras=false"), 'the full set is generated on demand');
+  assert.ok(src.includes("S.project.design.noExtras=S.project.design.noExtras!==false"), 'regeneration retains the extended set');
+});
+
+
+test('specimen coverage treats decomposed accents as their precomposed glyph', () => {
+  const supported = new Set([0x0065, 0x00e9, 0x0020]);
+  assert.deepEqual(missingCodepoints('e\u0301', supported), []);
+  assert.deepEqual(missingCodepoints('é🙂', supported), ['🙂']);
 });

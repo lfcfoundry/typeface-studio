@@ -5,11 +5,11 @@
 Typeface Studio turns a few words into a TrueType font family you can install. Type what you want ("a warm, friendly storybook font, not too heavy"), press **Make my font**, and see a specimen in your browser. Press **Try another** for a different take. It runs offline from one HTML file.
 
 - **Reading your words.** A built-in reader understands negation ("not too heavy"), degrees ("a bit bolder"), comparisons and "like <font name>". Mood words ("elegant", "calm") are matched against measured real fonts and nudge the settings. Every change is listed with its reason, and each guess has an Undo.
-- **Drawing the letters.** A pen engine draws smooth curved outlines for all 95 printable ASCII characters in three styles: Sans, Serif and Slab, with Regular and Bold weights, automatic spacing and kerning. A pixel-grid style is kept as an extra.
+- **Drawing the letters.** A pen engine draws a 98-glyph starter project (including .notdef) for quick editing. From the specimen warning, you can add the full 332-glyph Latin-focused set, including supported accented letters and symbols, to the project and editor. The pen engine offers Sans, Serif and Slab styles, Regular and Bold weights, automatic spacing and kerning; a pixel-grid style is also kept as an extra.
 - **Making the file.** The outlines are compiled to a TrueType font with fontsketch, and the same bytes are previewed and offered for download. Font building runs in a background worker.
 - **Fine control, when wanted.** Sliders for width, heights, stroke thickness and contrast, spacing, openness, squareness and stress angle, plus a glyph grid and editor.
 
-Limits: it covers printable ASCII only, not broad Unicode. Curved letters have many outline points, so hand-editing individual points is awkward. The Slab style is slow at heavy weights. It is not a professional font editor. Visual quality has been checked by eye in Chromium, Firefox and WebKitGTK on a desktop only; phones are untested.
+Limits: the generated repertoire is Latin-focused, not broad Unicode or other writing systems. It includes selected Latin-1 and Latin Extended characters, punctuation and symbols. Curved letters have many outline points, so hand-editing individual points is awkward. The Slab style is slow at heavy weights. It is not a professional font editor. Visual quality has been checked by eye in Chromium, Firefox and WebKitGTK on a desktop only; phones are untested.
 
 ## Why it exists
 
