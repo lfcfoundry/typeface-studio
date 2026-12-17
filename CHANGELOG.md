@@ -1,0 +1,22 @@
+# Changelog
+
+Copyright (c) 2026 LFC Foundry. MIT License.
+
+What changed in Typeface Studio, in plain words, newest first. The long version (tests and browsers for each change) is kept privately by the maintainers.
+
+## December 17 (PR 36)
+- You can now add the full 332-letter set (accents, euro and more) to your own project from the specimen warning, so accented letters are visible and editable instead of only being added at export. Your manual edits are kept.
+
+## November 8 (PRs 34, 35)
+- Drawn letters now cover all of Latin-1 plus accents and the euro (327 letters), then add a few more (R, S, a, bold g; and some rare Latin letters).
+
+## November 7 (PRs 10 to 32)
+- Real open fonts are used for the preview and export, with the drawn letters as an extra.
+- The reader understands more: business words (2,110 in its list), more feel words, spacing phrases, device and size words, elderly and low-vision wording, misspelled "sans serif", and "both serif and sans".
+- Typing reads your description after a short pause.
+- New buttons: More like it, Less like it, Previous, Wrong guess (saves a bad guess locally and copies it as text).
+- Italic only when the words suggest it (wedding and invitation briefs no longer force it); italic widths follow real fonts; monospace no longer turns on serifs.
+- Export: bold and regular flags follow the style name, and export is faster in WebKit.
+
+## November 2 to 6
+- First release: the words reader, mood layer, styles and a one-box screen; bold-letter spacing fixes; Copy link, Save image (PNG), live peek and Try another that always shows a different font.
