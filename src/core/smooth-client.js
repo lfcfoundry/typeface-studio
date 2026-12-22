@@ -1,6 +1,7 @@
 // Main-thread side: asks the worker for Regular and Bold glyphs and caches them, so the sync build code finds them ready.
 import { cacheSmooth } from './smooth.js';
 import { buildFont } from './font-export.js';
+import { generateFamily } from './generator.js';
 let worker = null, nextId = 1; const waiting = new Map();
 function start() {
   if (worker || typeof Worker === 'undefined' || typeof __WORKER_SOURCE__ === 'undefined') return worker;
@@ -13,6 +14,13 @@ function start() {
 }
 const ask = (design, style) => new Promise((resolve, reject) => { const id = nextId++; waiting.set(id, { resolve, reject }); worker.postMessage({ id, design, style }); });
 const askBuild = (project, style) => new Promise((resolve, reject) => { const id = nextId++; waiting.set(id, { resolve, reject }); worker.postMessage({ id, op: 'build', project, style }); });
+const askGenerate = (project, options) => new Promise((resolve, reject) => { const id = nextId++; waiting.set(id, { resolve, reject }); worker.postMessage({ id, op: 'generate', project, options }); });
+// Generate a project off the page thread when possible; the worker returns a separate project copy.
+export async function generateFamilyAsync(project, options={}) {
+  if (!start()) return generateFamily(project, options);
+  try { return await askGenerate(project, options); }
+  catch (e) { if (/Worker failed/.test(e.message)) return generateFamily(project, options); throw e; }
+}
 // Builds the TTF bytes off the main thread when a worker exists; otherwise on the main thread (same result).
 export async function buildFontAsync(project, style) {
   if (!start()) return buildFont(project, style);
