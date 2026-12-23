@@ -1,66 +1,83 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-US">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101721">
-  <title>LFCFoundry Typeface Studio</title>
-  <meta name="description" content="Describe a font in your own words and get a TrueType font family. Offline, no account.">
-  <style>
-    :root{color-scheme:dark;--bg:#101721;--panel:#192331;--line:#344356;--ink:#f0f3f7;--muted:#b3c0cf;--accent:#9ee4c2;--warm:#ffd08a}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0,#263547 0,transparent 38rem),var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-    main{max-width:1050px;margin:auto;padding:clamp(1.25rem,4vw,3.5rem)}a{color:var(--accent);text-underline-offset:3px}a:hover{color:#d0ffe8}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;color:var(--accent);font-weight:700}h1{font-size:clamp(2.5rem,8vw,5rem);line-height:1.02;letter-spacing:-.055em;margin:.6rem 0 1rem}h2{font-size:1.4rem;margin:.2rem 0 .5rem}p{color:var(--muted);margin:.4rem 0 1rem}.hero{padding:2rem 0 2.4rem;max-width:780px}.hero p{font-size:1.12rem}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:.25rem .7rem;color:var(--warm);font-size:.82rem;margin:.2rem .3rem .2rem 0}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:1rem;margin:1rem 0 2rem}.card{border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 92%,transparent);border-radius:16px;padding:1.2rem}.card p{min-height:3.2em}.button{display:inline-flex;align-items:center;justify-content:center;border-radius:9px;padding:.65rem .95rem;background:var(--accent);color:#102018;text-decoration:none;font-weight:750}.button:hover{color:#102018;filter:brightness(1.08)}.downloads{columns:2;column-gap:2rem;padding-left:1.2rem}.downloads li{break-inside:avoid;margin:.4rem 0}.note{border-left:3px solid var(--warm);padding:.25rem 0 .25rem 1rem}.links{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.5rem}footer{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--muted);font-size:.9rem}
-    @media(max-width:520px){.downloads{columns:1}.card p{min-height:0}}
-  </style>
+<meta charset="utf-8">
+<title>Typeface Studio - describe a font, get a font</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Describe a font in your own words and get a TrueType font family. Offline, no account.">
+<style>
+:root{--bg:#f7fafd;--fg:#14233a;--muted:#546781;--card:#fff;--line:#d9e4f1;--accent:#1f5fd1;--accent2:#0f9d8a;--soft:#e8f0fb;--shadow:0 8px 28px #1f5fd122;--font:'Segoe UI',system-ui,-apple-system,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1522;--fg:#eaf1fa;--muted:#a7b8cf;--card:#12263d;--line:#25405f;--soft:#162c47;--shadow:0 8px 28px #0008;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.55 var(--font)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}
+.hero{background:linear-gradient(160deg,#0a2a5e,#1f5fd1);color:#fff;overflow:hidden}
+.nav{display:flex;gap:6px 22px;flex-wrap:wrap;padding:20px 0;font-size:15px}.nav b{margin-right:auto;font-size:18px}.nav a{color:#cfe0f8;text-decoration:none}
+.grid{display:grid;grid-template-columns:1fr 1.15fr;gap:28px;align-items:center}
+h1{font-size:clamp(40px,7vw,68px);font-weight:800;letter-spacing:-.02em}
+.pitch{font-size:clamp(19px,2.4vw,24px);color:#dbe8fb;margin:14px 0 26px;max-width:26em}
+.btns{display:flex;flex-wrap:wrap;gap:12px}.btn{padding:14px 28px;border-radius:999px;font-weight:800;font-size:19px;text-decoration:none;background:#fff;color:#0a2a5e}.btn.alt{background:transparent;color:#fff;border:2px solid #ffffff88}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 40px}.chip{font-size:14px;font-weight:600;padding:5px 12px;border-radius:999px;background:#ffffff1f}
+.shot{padding-bottom:36px}.shot img{width:100%;border-radius:14px;box-shadow:0 14px 34px #0007;border:3px solid #ffffff44;display:block}
+section{padding:70px 0 8px}h2{font-size:clamp(28px,4vw,40px);margin-bottom:10px}.lead{color:var(--muted);max-width:40em;margin:0 0 28px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}.card h3{font-size:20px;margin-bottom:8px}.card p{margin:0;color:var(--muted)}
+.tag{display:inline-block;font:700 12px var(--font);letter-spacing:.1em;text-transform:uppercase;color:var(--accent2);margin-bottom:8px}
+.views{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:18px}.views figure{margin:0}.views img{width:100%;border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow)}.views figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}section{padding-top:90px}}
+
+.promises{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.promises li{background:var(--soft);border-radius:14px;padding:14px 16px;font-weight:600}
+footer{margin-top:80px;background:var(--soft);padding:36px 0;color:var(--muted);font-size:15px}footer a{margin-right:18px;color:var(--accent)}
+.nav a:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.phones{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-self:end}.phones img{width:100%;border-radius:18px;border:3px solid #ffffff44;box-shadow:0 14px 34px #0007;display:block}.phones img:nth-child(2){transform:translateY(-14px)}.views.two{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}.shots4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:22px}.shots4 img{width:100%;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);display:block}.shots4 figcaption,.shots4 figure{margin:0}.shots4 figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+</style>
 </head>
-<body><main>
-  <header class="hero">
-    <div class="eyebrow">LFCFoundry · offline font maker</div>
-    <h1>Typeface Studio</h1>
-    <p>Describe a font in your own words, press one button, and get a TrueType font family you can install. It runs entirely in your browser from one file.</p>
-    <span class="pill">Works offline</span><span class="pill">No account, nothing sent anywhere</span><span class="pill">Open source</span>
-    <div class="links"><a class="button" href="dist/typeface-studio.html">Open Typeface Studio</a><a href="https://github.com/lfcfoundry/typeface-studio">Source on GitHub</a></div>
-  </header>
-
-  <section class="card" aria-labelledby="what"><div class="eyebrow">What it is and how it works</div><h2 id="what">Words in, font out</h2>
-    <p>Type something like "a warm, friendly storybook font, not too heavy" and press <b>Make my font</b>. Press <b>Try another</b> for a different take.</p>
-    <ul>
-      <li><b>It reads your words.</b> It understands "not too heavy", "a bit bolder", "like Futura but friendlier", slanted and italic words, and themes such as typewriter, wedding invitation or sports brand. Every change it makes is listed with its reason, and each guess has an Undo.</li>
-      <li><b>It draws smooth letters.</b> A pen engine starts with an editable ASCII set. From the specimen warning, add the full 332-glyph Latin-focused set, including supported accents and symbols, to preview and edit those characters.</li>
-      <li><b>It exports real fonts.</b> The outlines are compiled to TrueType files you can download and install.</li>
-      <li><b>You can fine-tune.</b> Sliders for width, heights, stroke thickness and contrast, spacing, openness, squareness, stress angle and slant, plus a glyph grid and editor.</li>
-    </ul>
-  </section>
-
-  <section class="card" aria-labelledby="why" style="margin-top:1rem"><div class="eyebrow">Why it exists</div><h2 id="why">A font without learning a font editor</h2>
-    <ul>
-      <li>A personal or project font for people with no design skills: fewest steps from an idea to a file.</li>
-      <li>Private by design: no ads, no accounts, no network use while you work.</li>
-      <li>Quick experiments: try moods and styles in seconds before committing to a direction.</li>
-    </ul>
-  </section>
-
-  <section class="card" aria-labelledby="limits" style="margin-top:1rem"><div class="eyebrow">Honest limits</div><h2 id="limits">What it does not do yet</h2>
-    <ul>
-      <li>A Latin-focused character set, not broad Unicode or other writing systems. The specimen identifies missing characters and can add the supported extended set to your project.</li>
-      <li>It is not a professional font editor. Curved letters carry many outline points, so editing single points by hand is awkward.</li>
-      <li>Looks have been checked by eye in Chromium, Firefox and WebKitGTK on a desktop. Phones are not tested yet.</li>
-      <li>Generated fonts are not hinted and have not had a professional quality review.</li>
-    </ul>
-  </section>
-
-  <section class="card" aria-labelledby="proto" style="margin-top:1rem"><div class="eyebrow">Earlier experiment</div><h2 id="proto">Contour prototype</h2>
-    <p>The first contour-engine experiment is kept for reference: ten glyphs in three construction systems, with six sample TTFs. It is separate from the app above.</p>
-    <p><a href="prototype/dist/typeface-studio-contour-prototype.html">Open the contour prototype</a> · <a href="prototype/README.md">Prototype notes</a></p>
-    <ul class="downloads">
-      <li><a href="prototype/artifacts/LFCFoundry-Contour-geometric-Regular.ttf" download>Geometric Regular</a></li>
-      <li><a href="prototype/artifacts/LFCFoundry-Contour-geometric-Bold.ttf" download>Geometric Bold</a></li>
-      <li><a href="prototype/artifacts/LFCFoundry-Contour-humanist-Regular.ttf" download>Humanist-inspired Regular</a></li>
-      <li><a href="prototype/artifacts/LFCFoundry-Contour-humanist-Bold.ttf" download>Humanist-inspired Bold</a></li>
-      <li><a href="prototype/artifacts/LFCFoundry-Contour-serif-Regular.ttf" download>Serif Regular</a></li>
-      <li><a href="prototype/artifacts/LFCFoundry-Contour-serif-Bold.ttf" download>Serif Bold</a></li>
-    </ul>
-  </section>
-  <footer>Typeface Studio is an LFCFoundry browser application. MIT licensed; see THIRD-PARTY-NOTICES.md for the font compiler it uses.</footer>
-</main></body></html>
+<body>
+<header class="hero"><div class="wrap">
+<nav class="nav"><b>LFC Foundry</b><a href="dist/typeface-studio.html">Open the app</a><a href="https://github.com/lfcfoundry/typeface-studio">Source</a><a href="https://github.com/lfcfoundry">All projects</a></nav>
+<div class="grid"><div>
+<h1>Typeface Studio</h1>
+<p class="pitch">Describe a font in your own words, press one button, and get a TrueType font you can install.</p>
+<div class="btns"><a class="btn" href="dist/typeface-studio.html">Open Typeface Studio</a><a class="btn alt" href="https://github.com/lfcfoundry/typeface-studio">Source code</a></div>
+<div class="chips"><span class="chip">Free</span><span class="chip">Works offline</span><span class="chip">No account</span><span class="chip">Nothing sent anywhere</span></div>
+</div><div class="phones" aria-hidden="true"><img src="docs/img/studio-create-phone.jpg" alt=""><img src="docs/img/studio-specimen-phone.jpg" alt=""><img src="docs/img/studio-design-phone.jpg" alt=""></div></div>
+</div></header>
+<main>
+<section><div class="wrap">
+<h2>A font without learning a font editor</h2>
+<p class="lead">Most people who want a custom font have no design skills and no wish to learn professional tools.</p>
+<div class="cards">
+<div class="card"><span class="tag">The problem</span><h3>Font tools are hard</h3><p>Making a personal or project font normally means learning a font editor first.</p></div>
+<div class="card"><span class="tag">What you get</span><h3>Words in, font out</h3><p>Type "a warm, friendly storybook font, not too heavy", press <b>Make my font</b>, and download real TrueType files.</p></div>
+<div class="card"><span class="tag">Why it's safe</span><h3>Private by design</h3><p>One file in your browser. No ads, no account, and nothing sent anywhere while you work.</p></div>
+</div></div></section>
+<section><div class="wrap">
+<h2>See it</h2>
+<p class="lead">Real screenshots from the app.</p>
+<div class="views two">
+<figure><img src="docs/img/studio-create-desktop.jpg" alt="Describe your font in one box and press Make my font" loading="lazy"><figcaption>Describe: one box and one button</figcaption></figure>
+<figure><img src="docs/img/studio-specimen-desktop.jpg" alt="A live specimen of the generated font in regular and bold" loading="lazy"><figcaption>Specimen: try the font on your own text</figcaption></figure>
+<figure><img src="docs/img/studio-design-desktop.jpg" alt="Design sliders for width, heights, stroke and contrast" loading="lazy"><figcaption>Design: sliders for width, heights, stroke and contrast</figcaption></figure>
+</div></div></section>
+<section><div class="wrap">
+<h2>What you can do</h2>
+<div class="cards" style="margin-top:18px">
+<div class="card"><h3>Say it in words</h3><p>It understands "not too heavy", "a bit bolder", "like Futura but friendlier" and themes like typewriter or wedding invitation.</p></div>
+<div class="card"><h3>See why</h3><p>Every change it makes is listed with its reason, and each guess has an Undo.</p></div>
+<div class="card"><h3>Fine-tune</h3><p>Sliders for width, heights, stroke, spacing, openness and slant, plus a glyph grid and editor.</p></div>
+<div class="card"><h3>Install it</h3><p>Download a real TrueType font family and install it like any other font.</p></div>
+</div>
+<h2 style="margin-top:56px">Honest limits</h2>
+<p class="lead">Latin letters and symbols only, not other writing systems. Not a professional font editor, and generated fonts have not had a professional quality review. Tested by eye on desktop browsers; phones are not tested yet.</p>
+</div></section>
+<section><div class="wrap">
+<h2>Simple promises</h2>
+<ul class="promises"><li>Free and open source</li><li>No account, no ads</li><li>Nothing sent anywhere</li><li>Works offline from one file</li></ul>
+<p class="lead" style="margin-top:28px">Looking for the first experiment? <a href="prototype/dist/typeface-studio-contour-prototype.html">Contour prototype</a> · <a href="prototype/README.md">notes</a></p>
+</div></section>
+</main>
+<footer><div class="wrap">
+<p><a href="https://github.com/lfcfoundry/pineapple-defense">Pineapple Defense</a><a href="https://github.com/lfcfoundry/fancy-banana">Fancy Banana</a><a href="https://github.com/lfcfoundry/apple-press">Apple Press</a><a href="https://github.com/lfcfoundry/story-editor">Story Editor</a><a href="https://github.com/lfcfoundry/js-modules">JS-modules</a></p>
+<p>MIT License. Copyright (c) 2026 LFC Foundry.</p>
+</div></footer>
+</body>
+</html>
