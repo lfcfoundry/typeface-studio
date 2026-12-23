@@ -17,3 +17,4 @@
 
 .specimen-coverage{margin:9px 0 0;padding:9px 11px;border-radius:8px;font-size:12px;line-height:1.45}.specimen-coverage.supported{color:#365341;background:#f0f5ec}.specimen-coverage.warning{color:#6f5618;background:#fff4dd}.specimen-coverage[hidden]{display:none}
 .specimen-presets{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px}.specimen-presets span{font-size:11px;color:var(--muted);font-weight:650;margin-right:3px}
+dialog.twin{max-width:min(420px,calc(100vw - 32px));border:1px solid var(--line);border-radius:14px;padding:22px 24px;background:var(--paper);color:var(--ink);line-height:1.5}dialog.twin h2{margin:0 0 8px;font-size:21px}dialog.twin::backdrop{background:#0009}
