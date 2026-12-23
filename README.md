@@ -1,5 +1,11 @@
 # LFCFoundry Typeface Studio
 
+**At a glance**
+
+- **The problem:** Making a custom font normally means learning a professional font editor.
+- **What you get:** Describe a font in your own words, press one button, and get a TrueType font family to install.
+- **Safe by design:** One offline file, no account, nothing sent anywhere.
+
 ## What it is and how it works
 
 Typeface Studio turns a few words into a TrueType font family you can install. Type what you want ("a warm, friendly storybook font, not too heavy"), press **Make my font**, and see a specimen in your browser. Press **Try another** for a different take. It runs offline from one HTML file.
