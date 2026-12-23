@@ -4,6 +4,9 @@ Copyright (c) 2026 LFC Foundry. MIT License.
 
 What changed in Typeface Studio, in plain words, newest first. The long version (tests and browsers for each change) is kept privately by the maintainers.
 
+## December 23
+- Adding the accented letters no longer freezes the page for long (in the WebKit test browser about 2.7 seconds down to 0.16). The spacing sliders now appear as you scroll to them.
+
 ## December 17 (PR 36)
 - You can now add the full 332-letter set (accents, euro and more) to your own project from the specimen warning, so accented letters are visible and editable instead of only being added at export. Your manual edits are kept.
 
