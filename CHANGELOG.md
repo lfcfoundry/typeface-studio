@@ -5,6 +5,7 @@ Copyright (c) 2026 LFC Foundry. MIT License.
 What changed in Typeface Studio, in plain words, newest first. The long version (tests and browsers for each change) is kept privately by the maintainers.
 
 ## December 23
+- Opening the app in a second tab no longer lets one tab overwrite the other's work. The second tab says the app is open elsewhere and waits until you press Use this tab.
 - Adding the accented letters no longer freezes the page for long (in the WebKit test browser about 2.7 seconds down to 0.16). The spacing sliders now appear as you scroll to them.
 
 ## December 17 (PR 36)
