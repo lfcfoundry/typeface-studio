@@ -8,6 +8,12 @@ export const BASES = {
   RobotoSerif: { file: 'fonts/RobotoSerif.woff2', name: 'Roboto Serif', license: 'SIL OFL 1.1', author: 'The Roboto Serif Project Authors', axes: { wght: [100, 900], wdth: [50, 150] } },
   RobotoSlab: { file: 'fonts/RobotoSlab.woff2', name: 'Roboto Slab', license: 'Apache 2.0', author: 'The Roboto Slab Project Authors', axes: { wght: [100, 900] } },
   Nunito: { file: 'fonts/Nunito.woff2', name: 'Nunito', license: 'SIL OFL 1.1', author: 'The Nunito Project Authors', axes: { wght: [200, 1000] } },
+  Caveat: { name: 'Caveat', license: 'SIL OFL 1.1', author: 'The Caveat Project Authors', axes: { wght: [400, 700] } },
+  DancingScript: { name: 'Dancing Script', license: 'SIL OFL 1.1', author: 'The Dancing Script Project Authors', axes: { wght: [400, 700] } },
+  PlayfairDisplay: { name: 'Playfair Display', license: 'SIL OFL 1.1', author: 'The Playfair Display Project Authors', axes: { wght: [400, 900] } },
+  Oswald: { name: 'Oswald', license: 'SIL OFL 1.1', author: 'The Oswald Project Authors', axes: { wght: [200, 700] } },
+  Fredoka: { name: 'Fredoka', license: 'SIL OFL 1.1', author: 'The Fredoka Project Authors', axes: { wght: [300, 700], wdth: [75, 125] } },
+  JosefinSans: { name: 'Josefin Sans', license: 'SIL OFL 1.1', author: 'The Josefin Sans Project Authors', axes: { wght: [100, 700] } },
   RobotoMono: { file: 'fonts/RobotoMono.woff2', name: 'Roboto Mono', license: 'SIL OFL 1.1', author: 'The Roboto Mono Project Authors', axes: { wght: [100, 700] } },
 };
 // pen stem 90 = regular (400) and 160, the heaviest the reader sets, = black (900), so a font the app calls 800 is drawn at about 800
