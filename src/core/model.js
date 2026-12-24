@@ -30,6 +30,9 @@ export function validateProject(value) {
   if (!value.metrics || value.metrics.unitsPerEm !== 1000) errors.push('This project must use 1000 units per em.');
   if (!Number.isInteger(value.generation?.seed)) errors.push('Generation seed must be an integer.');
   if (!value.spacing || !value.spacing.pairs || typeof value.spacing.pairs !== 'object' || Array.isArray(value.spacing.pairs)) errors.push('Spacing pairs must be an object.');
+  // an empty value stays allowed: the page has a default for it
+  else for (const [pair, amount] of Object.entries(value.spacing.pairs)) if (amount != null && typeof amount !== 'number') { errors.push(`Spacing pair ${pair} must be a number.`); break; }
+  for (const [key, normal] of Object.entries(DEFAULT_PARAMS)) if (typeof normal === 'number' && value.design?.[key] != null && typeof value.design[key] !== 'number') errors.push(`Design setting ${key} must be a number.`);
   for(const key of ['width','weight','xHeight','capHeight','stem','contrast','roundness','spacing'])if(!Number.isFinite(value.design?.[key]))errors.push(`Design setting ${key} must be a finite number.`);
   if (Array.isArray(value.glyphOrder)) {
     const seen = new Set(), unicodes = new Set();
@@ -43,6 +46,7 @@ export function validateProject(value) {
       for (const contour of glyph.outlines) {
         if (!Array.isArray(contour) || contour.length < 3 || contour.some(p => !Number.isFinite(p.x) || !Number.isFinite(p.y) || typeof p.on !== 'boolean')) { errors.push(`Glyph ${id} contains an invalid contour.`); break; }
       }
+      for (const contours of [glyph.contours, glyph.generatedContours]) if (contours != null && (!Array.isArray(contours) || contours.some(c => !Array.isArray(c) || c.some(p => !p || typeof p.x !== 'number' || typeof p.y !== 'number')))) { errors.push(`Glyph ${id} contains an invalid contour.`); break; }
       if (errors.length) break;
     }
     if(value.glyphOrder.length&&value.glyphOrder[0]!=='notdef')errors.push('The project glyph order must begin with .notdef.');

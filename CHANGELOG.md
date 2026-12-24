@@ -5,6 +5,7 @@ Copyright (c) 2026 LFC Foundry. MIT License.
 What changed in Typeface Studio, in plain words, newest first. The long version (tests and browsers for each change) is kept privately by the maintainers.
 
 ## December 24
+- Damaged or altered project files are now refused with a clear message instead of being opened. Projects you saved before still open.
 - On a phone, a change now shows right above the change box, "Try your own words" sits above the three fonts, and the extra drawn-letter line under your words is gone.
 - The handwriting, script and display fonts now have Polish, Czech and other Central European letters. Baloo 2 replaces Fredoka, which lacks them.
 - New one-screen look: type, see three clearly different large fonts, tap one, change it in your own words, and download. Six more open fonts are included. The other tools are under "More tools".

@@ -298,3 +298,12 @@ test('the real font file is reshaped where the font has no axis: wider, slanted,
     assert.deepEqual(lean.adv, plain.adv); assert.ok(lean.box[2] - lean.box[0] > plain.box[2] - plain.box[0]); assert.ok(Math.abs(lean.box[3] - plain.box[3]) <= 2);
   }
 });
+
+test('a project file with text in place of a number is refused', () => {
+  const text = 'wide', open = change => { const p = JSON.parse(JSON.stringify(createProject())); change(p); return deserializeProject(JSON.stringify(p)); };
+  const glyph = extra => ({ id: 'notdef', name: '.notdef', unicode: null, advanceWidth: 500, outlines: [], ...extra });
+  open(() => {}); open(p => { p.spacing.pairs['A|V'] = null; delete p.design.slant; }); open(p => { p.glyphOrder = ['notdef']; p.glyphs = { notdef: glyph({ contours: [[{ x: 0, y: 0, on: true }]] }) }; });
+  assert.throws(() => open(p => { p.spacing.pairs['A|V'] = text; }), /Spacing pair A\|V must be a number/);
+  for (const key of ['openness', 'squareness', 'stress', 'slant', 'weight']) assert.throws(() => open(p => { p.design[key] = text; }), new RegExp(`${key} must be a number`));
+  for (const key of ['contours', 'generatedContours']) assert.throws(() => open(p => { p.glyphOrder = ['notdef']; p.glyphs = { notdef: glyph({ [key]: [[{ x: text, y: 0, on: true }]] }) }; }), /invalid contour/);
+});
