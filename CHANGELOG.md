@@ -4,6 +4,13 @@ Copyright (c) 2026 LFC Foundry. MIT License.
 
 What changed in Typeface Studio, in plain words, newest first. The long version (tests and browsers for each change) is kept privately by the maintainers.
 
+## December 24
+- Typeface Studio understands far more of what you type: misspelled words, everyday wishes such as "easy to read on a sign", and follow-ups such as "too heavy" or "lose the serifs".
+- A "Say what you want different" box with quick buttons sits right under your font. It says what it understood, and you can undo each change.
+- The letters now show every width, weight, thick-thin, slant and spacing change you ask for, in all six built-in fonts. Before, some of them changed nothing you could see.
+- The downloaded font and the saved picture now match the preview exactly. Before, slant and letter spacing were missing from the download.
+- Your font comes first on the preview page; settings follow below it.
+
 ## December 23
 - Opening the app in a second tab no longer lets one tab overwrite the other's work. The second tab says the app is open elsewhere and waits until you press Use this tab.
 - Adding the accented letters no longer freezes the page for long (in the WebKit test browser about 2.7 seconds down to 0.16). The spacing sliders now appear as you scroll to them.
