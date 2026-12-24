@@ -30,6 +30,7 @@ export function validateProject(value) {
   if (!value.metrics || value.metrics.unitsPerEm !== 1000) errors.push('This project must use 1000 units per em.');
   if (!Number.isInteger(value.generation?.seed)) errors.push('Generation seed must be an integer.');
   if (!value.spacing || !value.spacing.pairs || typeof value.spacing.pairs !== 'object' || Array.isArray(value.spacing.pairs)) errors.push('Spacing pairs must be an object.');
+  else for (const [pair, amount] of Object.entries(value.spacing.pairs)) if (typeof amount !== 'number' || !Number.isFinite(amount)) errors.push(`Spacing pair ${pair} must have a finite numeric value.`);
   for(const key of ['width','weight','xHeight','capHeight','stem','contrast','roundness','spacing'])if(!Number.isFinite(value.design?.[key]))errors.push(`Design setting ${key} must be a finite number.`);
   if (Array.isArray(value.glyphOrder)) {
     const seen = new Set(), unicodes = new Set();
