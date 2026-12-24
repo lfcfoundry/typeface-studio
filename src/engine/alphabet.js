@@ -46,7 +46,7 @@ export function alphabet(p, { line: L, arc: A }) {
   { const cx = 250 * u, rx = 200 * u - s, edge = cx + rx * Math.cos(40 * D);
     let c = A(cx, xb, rx, xr, 40 + ap, 320 - ap, q); c = tail(tail(c, edge, false), edge, true); g('c', 480, [st(c)]);
     g('e', 500, [st(cat(L(70 * u + s, X * 0.52, 440 * u - s, X * 0.52), tail(A(255 * u, xb, 185 * u - s, xr, 0, 320 - ap, q), 255 * u + (185 * u - s) * Math.cos(40 * D), true)))]);
-    // double-storey a: right stem, top hook, lower bowl
+    // double-story a: right stem, top hook, lower bowl
     const rs = 430 * u - s;
     g('a', 500, [st(cat(A(250 * u, X * 0.66, rs - 250 * u, X * 0.34 - h + oX, 145 - ap * 0.5, 0, q), L(rs, X * 0.66, rs, 0))), bowl(245 * u, X * 0.27 + oX * 0.15, rs - 245 * u, X * 0.27 - h * 0.6 + oX * 0.6)]); /* round 28: bold a keeps an open counter */
     // s: upper arc then lower arc

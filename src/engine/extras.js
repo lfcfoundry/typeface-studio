@@ -12,7 +12,7 @@ export function addExtras(gl, kerning, p) {
   const xh = box('x').y1, cap = box('H').y1, W = ch => gl[ch].advanceWidth;
   const gap = Math.round(stem * 0.55);
   const bbox0 = ch => box(ch);
-function marks(kind, cx, top, bot, b) { // returns contours centred at cx above 'top'
+function marks(kind, cx, top, bot, b) { // returns contours centered at cx above 'top'
   const mst = stem > 110 ? 110 + (stem - 110) * 0.35 : stem; /* bold marks grow slower than the stem */ const t = mst*0.95, s = mst*1.6, y0 = top + gap;
   const sq = (x,y,w,h) => poly(orient([[x,y],[x+w,y],[x+w,y+h],[x,y+h]]).map(p=>Array.isArray(p)?p:[p.x,p.y]));
   const P = pts => poly(orient(pts.map(p=>({x:p[0],y:p[1]})),true).map(p=>[p.x,p.y]));
