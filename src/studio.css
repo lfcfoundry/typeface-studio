@@ -35,3 +35,6 @@ dialog.twin{max-width:min(420px,calc(100vw - 32px));border:1px solid var(--line)
 .studio-ask+#results #changeBox{margin-top:16px}
 #results input#change{width:auto}
 .change-peek{font-size:34px;line-height:1.2;overflow-wrap:anywhere;margin-bottom:8px}.change-peek:empty{display:none}#results .studio-h+.field{margin-top:6px}
+
+/* the drawn looks have tall capitals and loops */
+.look[data-look^="Hand"] .look-big{padding-top:.22em;line-height:1.35}

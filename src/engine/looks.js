@@ -18,12 +18,28 @@ const POOL = {
   Caveat: { kind: 'hand', tags: /hand|handwrit|marker|note|sketch|doodle|casual|story|journal|diary|personal|chalk/ },
   DancingScript: { kind: 'hand', tags: /script|cursive|wedding|invit|signature|elegant|calligraph|romantic|love|flow/ },
 };
+// Looks drawn by Typeface Studio itself. They appear only when the words call for them, and then come first.
+const DRAWN = {
+  HandScript: /\b(wedding\w*|invit\w*|elegant|calligraph\w*|romantic|engag\w*|anniversary|bridal)\b/,
+  HandBrush: /\b(bakery|bakeries|bread|pastry|pastries|cafe|café|coffee|diner|deli|shop sign|hand[- ]?painted|sign painter)\b/,
+  HandBlade: /\b(horror|spooky|scary|creepy|halloween|haunt\w*|ghost\w*|zombie|thriller|sinister|eerie|monster)\b/,
+};
+const DRAWN_NAME = { HandScript: 'Drawn Script', HandBrush: 'Drawn Brush', HandBlade: 'Drawn Blade' };
+const DRAWN_TEXT = { HandScript: 'The first one is a joined pen script, drawn by Typeface Studio.', HandBrush: 'The first one is a fat sign brush, drawn by Typeface Studio.', HandBlade: 'The first one is a ragged, carved title letter, drawn by Typeface Studio.' };
+export const drawnText = key => DRAWN_TEXT[key] || '';
+export const drawnFor = words => { const w = String(words).toLowerCase(); return /\b(no|not|without)\b[^,.]{0,20}\b(hand|script|cursive|horror|spooky)/.test(w) ? [] : Object.keys(DRAWN).filter(id => DRAWN[id].test(w)); };
 const NAMED = /\b(hand|handwrit\w*|script|cursive|signature|calligraph\w*|marker|journal|diary|chalk)\b/;
 const SOFT_HAND = /\b(story\w*|wedding|invit\w*|sketch\w*|doodle)\b/;
 const NO_HAND = /\b(no|not|without)\b[^,.]{0,20}\b(hand|script|cursive)/;
 
 export function lookFor(key, design, bold = false) {
   const [id, step = ''] = String(key).split('|');
+  if (DRAWN[id]) {
+    const wght = clamp(Math.round(wghtFromStem(stemOf(design)) + (bold ? 300 : 0) + (Number(step) || 0)), 200, 900);
+    const italic = !!design.italic || design.slant > 0;
+    const shape = { sx: clamp(design.width ?? 1, 0.7, 1.4), slant: italic ? clamp(design.slant || 8, 1, 20) : 0, track: +(((design.spacing ?? 1) - 1) * 0.12).toFixed(3) };
+    return { id, key, name: DRAWN_NAME[id], license: 'MIT', author: 'LFC Foundry', axes: { wght: [200, 900] }, variation: { wght }, shape, italic, attribution: 'Drawn by Typeface Studio' };
+  }
   const near = realBase(design, bold);
   if (near.id === id && !step) return { ...near, key };
   const b = BASES[id];
@@ -60,8 +76,8 @@ export function rankLooks(design, words = '') {
     return s;
   };
   const rest = Object.keys(POOL).filter(id => score(id) > -10).sort((a, b) => score(b) - score(a));
-  const first = hand ? rest[0] : near.id;
-  return [first, ...rest.filter(id => id !== first)];
+  const first = hand ? rest[0] : near.id, drawn = drawnFor(w);
+  return [...drawn, first, ...rest.filter(id => id !== first)];
 }
 export function threeLooks(design, words, page = 0) {
   const all = rankLooks(design, words);
