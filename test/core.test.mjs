@@ -307,3 +307,17 @@ test('a project file with text in place of a number is refused', () => {
   for (const key of ['openness', 'squareness', 'stress', 'slant', 'weight']) assert.throws(() => open(p => { p.design[key] = text; }), new RegExp(`${key} must be a number`));
   for (const key of ['contours', 'generatedContours']) assert.throws(() => open(p => { p.glyphOrder = ['notdef']; p.glyphs = { notdef: glyph({ [key]: [[{ x: text, y: 0, on: true }]] }) }; }), /invalid contour/);
 });
+
+test('the drawn looks appear only when the words call for them and write a real font', async () => {
+  const { rankLooks, lookFor, drawnFor } = await import('../src/engine/looks.js');
+  const { handFont } = await import('../src/engine/hand-font.js');
+  const { parseFont } = await import('fontsketch/core');
+  const d = createProject().design;
+  for (const [words, id] of [['wedding invitation', 'HandScript'], ['bakery sign', 'HandBrush'], ['spooky halloween poster', 'HandBlade']]) {
+    assert.equal(rankLooks(d, words)[0], id);
+    const font = parseFont(handFont(lookFor(id, d), { family: 'Proof', style: 'Regular' }));
+    const have = new Set(Object.values(font.glyphs).flatMap(g => g.unicodes || []));
+    for (const ch of 'AZaz09&?éłŹ ') assert.ok(have.has(ch.codePointAt(0)), `${id} lacks ${ch}`);
+  }
+  assert.deepEqual(drawnFor('a clean modern font for an app'), []);
+});

@@ -6,7 +6,7 @@ import {missingCodepoints} from './core/coverage.js';
 import {interpretPrompt} from './core/prompt.js';
 import {FONT_DATA} from './fonts/index.js';
 import {interpretBrief,likeThis,closestFont,realBase} from './core/brief.js';
-import {threeLooks,lookFor,nameFor} from './engine/looks.js';
+import {threeLooks,lookFor,nameFor,drawnText} from './engine/looks.js';
 import {warmMood,setVariant,getVariant} from './core/mood.js';
 import {prefetchSmooth,buildFontAsync,realFontAsync} from './core/smooth-client.js';
 import {generateFamily,validateGlyph} from './core/generator.js';
@@ -40,7 +40,7 @@ async function showLooks(){const box=$('#looks');if(!box)return;const turn=++loo
  const looks=keys.map(k=>lookFor(k,d)),faces=await Promise.all(looks.map(realFace));if(turn!==lookSerial)return;
  box.innerHTML=looks.map((l,i)=>`<button type="button" class="look" data-action="pick-look" data-look="${esc(l.key)}" aria-pressed="${l.key===d.look}"><span class="look-name">${esc(l.name)}${i===0&&!S.lookPage?' · closest to your words':''}</span><span class="look-big" data-sample></span><span class="look-small" data-small>ABCDEFGHIJKLM abcdefghijklm 0123456789</span></button>`).join('');
  [...box.children].forEach((el,i)=>{const big=el.querySelector('[data-sample]');letterStyle(big,faces[i]);letterStyle(el.querySelector('[data-small]'),faces[i]);big.textContent=sampleLine();});
- $('#results').hidden=false;$('#studioName').value=S.project.metadata.family;showNote();showPick();}
+ $('#results').hidden=false;$('#studioName').value=S.project.metadata.family;const said=drawnText(keys[0]);if(said&&!S.hist.length&&!S.lookPage)$('#changeText').textContent=said;showNote();showPick();}
 function showPick(){const el=$('.look[aria-pressed=true] [data-sample]'),peek=$('#changePeek');if(el&&peek){peek.style.cssText=el.style.cssText;peek.textContent=el.textContent;}}
 function showNote(){$('#lookNote').textContent=`Downloads a TrueType file you can install. ${baseFor(false).attribution}.`;}
 function pickLook(key){S.project.design.look=key;for(const el of $$('.look'))el.setAttribute('aria-pressed',el.dataset.look===key);showNote();showPick();applyReal();markDirty();}

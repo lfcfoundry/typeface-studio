@@ -4,6 +4,9 @@ Copyright (c) 2026 LFC Foundry. MIT License.
 
 What changed in Typeface Studio, in plain words, newest first. The long version (tests and browsers for each change) is kept privately by the maintainers.
 
+## December 24 (later)
+- Three looks drawn by Typeface Studio itself: a joined script for wedding and invitation words, a sign brush for bakery and café words, and a ragged blade for horror words. They download as real fonts.
+
 ## December 24
 - Damaged or altered project files are now refused with a clear message instead of being opened. Projects you saved before still open.
 - On a phone, a change now shows right above the change box, "Try your own words" sits above the three fonts, and the extra drawn-letter line under your words is gone.
