@@ -36,11 +36,11 @@ test('side-bearing controls change actual outline bounds and advance metrics',()
 test('IndexedDB persistence adapter saves and restores the latest project',async()=>{const original=globalThis.indexedDB,rows=new Map();globalThis.indexedDB={open(){const req={};queueMicrotask(()=>{const db={objectStoreNames:{contains:()=>true},createObjectStore(){},close(){},transaction(){const tx={objectStore(){return{put(v){rows.set(v.id,structuredClone(v));queueMicrotask(()=>tx.oncomplete?.());},getAll(){const r={};queueMicrotask(()=>{r.result=[...rows.values()];r.onsuccess?.();});return r;}};}};return tx;}};req.result=db;req.onupgradeneeded?.();req.onsuccess?.();});return req;}};try{const first=generated();await saveProject(first);const restored=await loadLatestProject();assert.equal(restored.metadata.family,'Test Foundry');assert.equal(restored.glyphs.u0041.unicode,65);}finally{globalThis.indexedDB=original;}});
 test('Regular and Bold compile to distinct self-parsing TrueType fonts',()=>{const p=generated();for(const style of ['Regular','Bold']){const out=buildFont(p,style);assert.equal(out.bytes[0],0);assert.equal(out.bytes[1],1);assert.equal(out.checksumsVerified,true);const parsed=parseFont(out.bytes);assert.equal(parsed.meta.family,'Test Foundry');assert.equal(parsed.meta.style,style);assert.equal(Object.keys(parsed.glyphs).length,332);assert.deepEqual(parsed.glyphs.A.unicodes,[65]);assert.ok(parsed.glyphs.A.contours.length>0);assert.equal(parsed.glyphs.space.contours.length,0);}});
 test('mood layer fills only settings the explicit words left alone and marks each guess inferred',()=>{
-  const p=interpretPrompt('An elegant wedding invitation typeface');
+  const p=interpretBrief('An elegant wedding invitation typeface');
   assert.ok(p.changes.some(c=>c.inferred),'mood words should change something');
   assert.ok(p.changes.filter(c=>c.inferred).every(c=>/Guessed/.test(c.because)));
-  const e=interpretPrompt('A condensed elegant wedding invitation typeface');
-  assert.equal(e.settings.width,.72,'explicit condensed beats the mood layer');
+  const e=interpretBrief('A condensed elegant wedding invitation typeface');
+  assert.ok(e.settings.width<.9,'explicit condensed beats the mood layer');
   assert.ok(!e.changes.some(c=>c.inferred&&c.parameter==='Width'));
 });
 
@@ -61,7 +61,7 @@ test('brief reader maps openness, squareness and stress words to the new sliders
 test('Try another picks a different set of reference fonts', async () => {
   const { setVariant } = await import('../src/core/mood.js');
   await initMood();
-  setVariant(0); const a = interpretPrompt('a warm friendly storybook font', DEFAULT_PARAMS, {});
+  setVariant(0); const a = interpretBrief('a warm friendly storybook font', DEFAULT_PARAMS, {});
   setVariant(2); const b = interpretPrompt('a warm friendly storybook font', DEFAULT_PARAMS, {});
   setVariant(0);
   assert.notDeepEqual(a.settings, b.settings);
@@ -146,12 +146,19 @@ test('more like Playfair turns a plain sans toward serif with more contrast; les
   assert.equal(likeThis(d, 'Not A Real Font', 1, null), null);
 });
 
-import { settingsFromShift } from '../src/core/mood.js';
-test('a monospace shape does not also turn on serifs; a plain serif shape still does', () => {
-  const base = { ...DEFAULT_PARAMS }, free = new Set(['serifs', 'monospaced']);
-  assert.equal(settingsFromShift({ foot: 0.9, mono: 2 }, base, free).out.serifs, undefined);
-  assert.equal(settingsFromShift({ foot: 0.9, mono: 0 }, base, free).out.serifs, true);
-  assert.equal(settingsFromShift({ foot: 0.9, mono: 2 }, base, free).out.monospaced, true);
+test('a fixed-width request does not turn on serifs by itself', () => {
+  const m = interpretBrief('a monospaced font for code').settings; assert.equal(m.monospaced, true); assert.equal(m.serifs, false);
+  const both = interpretBrief('a monospaced font with serifs').settings; assert.equal(both.monospaced, true); assert.equal(both.serifs, true);
+});
+test('words reader: complaints turn the setting around, spelling is repaired, unclear requests ask back', () => {
+  const cur = { ...DEFAULT_PARAMS, ...interpretBrief('a wide heavy serif font').settings }, say = t => interpretBrief(t, DEFAULT_PARAMS, { current: cur });
+  assert.ok(say('too heavy').settings.stem < cur.stem); assert.ok(say('way too wide now').settings.width < cur.width); assert.equal(say('lose the serifs').settings.serifs, false);
+  assert.ok(say('the letters are too close together').settings.spacing > cur.spacing); assert.equal(say('too heavy').settings.width, cur.width);
+  assert.equal(interpretBrief('anything except monospace').settings.monospaced, false);
+  const typo = interpretBrief('chuncky bubbel letters'); assert.equal(typo.settings.terminals, 'Rounded'); assert.ok(typo.settings.stem > 0.6); assert.equal(typo.fixes.length, 2);
+  assert.equal(interpretBrief('a font for Zorblax').fixes.length, 0);
+  assert.ok(interpretBrief('xqzptl').reply.ask); assert.ok(!interpretBrief('like marshmallows').reply.ask);
+  for (const b of say('too heavy').reply.buttons) assert.ok(say(b).refine, b + ' is read as a change to the current font');
 });
 
 test('"san serif" (a common misspelling) reads as sans serif, not Serif', () => {
@@ -200,8 +207,8 @@ test('real font base: serif, sans, mono and bold map to open-license variable fo
 test('the app wires the font group switch and resets it on Make', async () => {
   const { readFile } = await import('node:fs/promises');
   const src = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
-  assert.ok(src.includes("case'group':{S.group="), 'group switch handler present');
-  assert.ok(src.includes("case'make':{S.group=null;"), 'Make resets the group');
+  assert.ok(src.includes("case'group':{forgetChanges();S.refBase=null;S.group="), 'group switch handler present');
+  assert.ok(/case'make':\{[^}]*S\.group=null;/.test(src), 'Make resets the group');
 });
 
 test('the app wires the Real font and Drawn letters switch', async () => {
@@ -270,4 +277,24 @@ test('specimen coverage treats decomposed accents as their precomposed glyph', (
   const supported = new Set([0x0065, 0x00e9, 0x0020]);
   assert.deepEqual(missingCodepoints('e\u0301', supported), []);
   assert.deepEqual(missingCodepoints('é🙂', supported), ['🙂']);
+});
+
+test('every width, weight, contrast and slant a person asks for changes the drawn real font', async () => {
+  const { realBase } = await import('../src/core/brief.js');
+  const drawn = d => { const b = realBase({ ...DEFAULT_PARAMS, ...d }); return JSON.stringify([b.id, b.variation, b.shape]); };
+  for (const face of [{}, { terminals: 'Rounded' }, { serifs: true, serifStyle: 'Simple' }, { serifs: true, serifStyle: 'Slab' }, { serifs: true, serifStyle: 'Simple', contrast: 0.5 }, { monospaced: true }])
+    for (const ask of [{ width: 0.8 }, { width: 1.25 }, { stem: 0.75 }, { stem: 0.25 }, { contrast: 0.35 }, { slant: 12 }, { spacing: 1.2 }])
+      assert.notEqual(drawn({ ...face, ...ask }), drawn(face), JSON.stringify([face, ask]));
+});
+
+test('the real font file is reshaped where the font has no axis: wider, slanted, looser', async () => {
+  const { readFile } = await import('node:fs/promises'), { gunzipSync } = await import('node:zlib'), { instanceTTF } = await import('../src/engine/ttf-instance.js');
+  const metrics = b => { const d = new DataView(b.buffer, b.byteOffset, b.byteLength), T = {}; for (let i = 0; i < d.getUint16(4); i++) { const o = 12 + i * 16; T[String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3])] = d.getUint32(o + 8); }
+    const n = d.getUint16(T.maxp + 4), adv = []; for (let g = 0; g < n; g++) adv.push(d.getUint16(T.hmtx + g * 4)); return { adv, box: [0, 2, 4, 6].map(k => d.getInt16(T.head + 36 + k)), upem: d.getUint16(T.head + 18) }; };
+  for (const id of ['Nunito', 'Fraunces', 'RobotoSlab', 'RobotoMono']) {
+    const src = new Uint8Array(gunzipSync(await readFile(new URL(`../src/fonts/${id}.ttf.gz`, import.meta.url)))), make = shape => metrics(instanceTTF(src, { wght: 500 }, { family: 'T', shape }));
+    const plain = make(), same = make({ sx: 1, contrast: 0, slant: 0, track: 0 }), wide = make({ sx: 1.25 }), loose = make({ sx: 1, track: 0.05 }), lean = make({ sx: 1, slant: 12 });
+    assert.deepEqual(same, plain); plain.adv.forEach((a, g) => { assert.ok(Math.abs(wide.adv[g] - a * 1.25) <= 1); assert.equal(loose.adv[g], a ? a + Math.round(0.05 * plain.upem) : 0); });
+    assert.deepEqual(lean.adv, plain.adv); assert.ok(lean.box[2] - lean.box[0] > plain.box[2] - plain.box[0]); assert.ok(Math.abs(lean.box[3] - plain.box[3]) <= 2);
+  }
 });

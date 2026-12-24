@@ -161,9 +161,9 @@ export const isFollowUp = brief => FOLLOW.test(String(brief).toLowerCase());
 // "twice as bold", "half as wide", "three times the spacing": a measured factor instead of one step
 const MULT = /\b(twice|two times|2x|double|half|three times|3x|triple|one and a half times|1\.5x)\s+(as\s+|the\s+)?(\w+)/;
 const MULT_F = { twice: 2, 'two times': 2, '2x': 2, double: 2, half: 0.5, 'three times': 3, '3x': 3, triple: 3, 'one and a half times': 1.5, '1.5x': 1.5 };
-function readOne(brief, { base = {}, rest = null, current = null } = {}) {
-  const refine = !!current && isFollowUp(brief);
-  const c = compose(brief, { families: FAM });
+function readOne(brief, { base = {}, rest = null, current = null, composed = null } = {}) {
+  const refine = !!current && (composed ? composed.refine : isFollowUp(brief));
+  const c = composed || compose(brief, { families: FAM });
   // round 23b: a brief that asks for both serif and sans leaves the serif choice open (the app shows one result per style) and lists one reason, not a conflict
   const bothRe = /\bboth\b[^.]*\bserif\b[^.]*\bsans?[- ]?(serif)?\b|\bsans?[- ]?(serif)?\b[^.]*\band\b[^.]*\bserif\b|\bserif and sans\b/.test(String(brief).toLowerCase());
   if (bothRe) { delete c.set.serif; c.why = c.why.filter(w => w.axis !== 'serif'); c.why.push({ axis: 'serif', value: 'both', because: 'you asked for both serif and sans, so there is one result for each' }); } const s = { stem: 90, width: 1, contrast: 0.05, xHeight: 520, spacing: 1, caps: 'butt', slab: false, mono: false, ...base, ...(refine ? current : {}) };
@@ -200,7 +200,9 @@ function readOne(brief, { base = {}, rest = null, current = null } = {}) {
     if (ax) c.why.push({ axis: ax, value: +g.toFixed(3), because: `"${mm[0]}" (x${+g.toFixed(3)})` }); }
   // round 9: themes (pirate map, sports brand, typewriter...) add a style, a slant or italic letter shapes, unless words said otherwise
   const ex = c.extra || {};
-  if (d.italic === true) { s.slant = Math.round(clamp(12 * k('italic'), 6, 18)); s.italic = true; } else if (d.italic === false) { s.slant = 0; s.italic = false; }
+  const was = refine ? current.slant || 0 : 0, kk = c.strength.italic ?? 1;
+  if (d.italic === true) { s.slant = Math.round(was && ex.lean === 'said' ? clamp(was + 4 * kk, 6, 20) : Math.max(was, clamp(12 * kk, 6, 18))); s.italic = true; }
+  else if (d.italic === false && ex.lean === 'less' && was > 5) { s.slant = Math.round(was / 2); s.italic = true; } else if (d.italic === false) { s.slant = 0; s.italic = false; }
   else if (ex.slant) { s.slant = ex.slant; s.italic = !!ex.italic; }
   // a theme that names a serif style (typewriter, western, varsity -> slab; pirate map, medieval, book -> serif) also turns serifs on,
   // unless the words said no serifs
@@ -224,6 +226,8 @@ function readOne(brief, { base = {}, rest = null, current = null } = {}) {
 // read() then returns groups: [{ style: 'serif', ...result }, { style: 'sans', ...result }], each read from the brief with the "both" phrase
 // replaced by that style; the top-level result is the first group (the serif one) so single-result callers still work.
 const BOTH_PHRASE = /\b(?:both\s+)?(?:a\s+)?serif\s+(?:and|&|or|\/)\s+sans?[- ]?(?:serif)?\b(\s+(?:options?|versions?|styles?|fonts?|families|groups?|choices?))?|\bsans?[- ]?(?:serif)?\s+(?:and|&)\s+serif\b(\s+(?:options?|versions?|styles?|fonts?|families|groups?|choices?))?|\bboth\s+(?:a\s+)?serif\b[^.,;]*?\bsans?[- ]?(?:serif)?\b(\s+(?:options?|versions?|styles?|fonts?|families|groups?|choices?))?/i;
+export const familyKey = n => ALIAS[n] || (FAM[n.replace(/[ -]+/g, '')] ? n.replace(/[ -]+/g, '') : null), isAlias = n => !!ALIAS[n];
+export const composeWords = brief => compose(brief, { families: FAM });
 export function read(brief, opts = {}) {
   const r = readOne(brief, opts);
   if (!r.both) return r;

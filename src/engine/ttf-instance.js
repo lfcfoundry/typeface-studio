@@ -71,9 +71,30 @@ export function instanceTTF(src, loc, names = {}) {
         let c1 = orig[a], c2 = orig[b], d1 = d[a], d2 = d[b]; let lo = c1, dl = d1, hi = c2, dh = d2; if (lo > hi) { [lo, hi] = [hi, lo]; [dl, dh] = [dh, dl]; }
         for (const p of seq) { const c = orig[p]; if (lo === hi) out[p] = dl === dh ? dl : 0; else if (c <= lo) out[p] = dl; else if (c >= hi) out[p] = dh; else out[p] = dl + (c - lo) * (dh - dl) / (hi - lo); } } }
       st = e + 1; } return out; }
-  const cache = new Map();
-  function glyph(g) {
-    if (cache.has(g)) return cache.get(g);
+  const shapedCache = new Map(), rawCache = new Map();
+  // Optional shaping for looks the font has no axis for: { sx width scale, contrast (0 = the font's own, up to 1 = hairline horizontals, below 0 = heavier ones), slant in degrees, track in em }.
+  // Stroke thickness is held while the width changes (black letters give up a little when narrowed, or their insides would close), by moving each outline point along its corner normal (the idea of FreeType's FT_Outline_EmboldenXY).
+  let shp = null; const wish = names.shape;
+  if (wish && (wish.sx !== 1 || wish.contrast || wish.slant || wish.track)) { const st = stemsOf(glyph(glyphOf(72)));
+    const sx = wish.sx || 1, up = upem / 1000, bar = Math.max(Math.min(st.h, 16 * up), Math.min(st.v * 1.6, st.h * (1 - Math.min(0.58, wish.contrast || 0)))), stem = Math.min(st.v, Math.max(st.v * sx, st.w * sx * 0.27)), ey = wish.contrast ? (bar - st.h) / 2 : 0;
+    shp = { sx, ex: (stem - st.v * sx) / 2, ey, ky: st.cap / (st.cap + 2 * ey), t: Math.tan((wish.slant || 0) * Math.PI / 180), track: Math.round((wish.track || 0) * upem) }; }
+  function glyphOf(cp) { const cm = tv('cmap'), n = cm.getUint16(2); for (let i = 0; i < n; i++) { const o = cm.getUint32(4 + i * 8 + 4); if (cm.getUint16(o) !== 4) continue; const sc = cm.getUint16(o + 6) / 2; for (let k = 0; k < sc; k++) { const e = cm.getUint16(o + 14 + k * 2); if (cp > e) continue; const so = o + 16 + sc * 2 + k * 2, s = cm.getUint16(so); if (cp < s) return 0; const d = cm.getUint16(so + sc * 2), ro = so + sc * 4, r = cm.getUint16(ro); return r ? (cm.getUint16(ro + r + (cp - s) * 2) + d) & 65535 : (cp + d) & 65535; } } return 0; }
+  // Upright and bar thickness and height of the capital H, read from its outline.
+  function stemsOf(G) { const cross = (P, Q, at) => { const out = []; let st = 0; for (const e of G.ends) { for (let i = st; i <= e; i++) { const j = i === e ? st : i + 1; if ((P[i] <= at) !== (P[j] <= at)) out.push(Q[i] + (at - P[i]) * (Q[j] - Q[i]) / (P[j] - P[i])); } st = e + 1; } return out.sort((a, b) => a - b); };
+    const [x0, y0, x1, y1] = G.bbox, h = cross(G.ys, G.xs, y0 + (y1 - y0) * 0.27), v = cross(G.xs, G.ys, (x0 + x1) / 2); return { v: h.length > 1 ? h[1] - h[0] : upem * 0.09, h: v.length > 1 ? v[1] - v[0] : upem * 0.08, cap: y1, w: x1 - x0 }; }
+  function reshape(xs, ys, ends) { const { sx, ex, ey, ky, t } = shp, X = xs.map(x => x * sx), nx = X.slice(), ny = ys.slice(); let st = 0, area = 0;
+    for (const e of ends) { for (let i = st, j = e; i <= e; j = i++) area += X[j] * ys[i] - X[i] * ys[j]; st = e + 1; } const side = area > 0 ? -1 : 1; st = 0;
+    if (ex || ey) for (const e of ends) { const n = e - st + 1; if (n > 2) for (let i = st; i <= e; i++) {
+      let a = i, b = i, ax, ay, bx, by, la = 0, lb = 0, k = 0; do { a = a === st ? e : a - 1; ax = X[i] - X[a]; ay = ys[i] - ys[a]; la = Math.hypot(ax, ay); } while (!la && ++k < n); k = 0; do { b = b === e ? st : b + 1; bx = X[b] - X[i]; by = ys[b] - ys[i]; lb = Math.hypot(bx, by); } while (!lb && ++k < n);
+      if (!la || !lb) continue; ax /= la; ay /= la; bx /= lb; by /= lb; const d = 1 + ax * bx + ay * by; if (d < 0.0625) continue; // side: which way the outside lies; a few glyphs run the other way round
+      const m = Math.min(1 / d, 1.6), q = Math.abs(ax * by - ay * bx), lim = Math.min(la, lb), cut = s => Math.abs(s) * q <= lim * d ? s : Math.sign(s) * lim * d / q;
+      nx[i] -= side * (ay + by) * m * cut(ex); ny[i] += side * (ax + bx) * m * cut(ey); } st = e + 1; }
+    for (let i = 0; i < nx.length; i++) { ny[i] = (ny[i] + ey) * ky; nx[i] += ny[i] * t; } return [nx, ny]; }
+  // Parts that a glyph flips, turns or shrinks cannot be reshaped one by one, so such glyphs are drawn out in full first.
+  function flatten(G, xs, ys) { const F = { xs: [], ys: [], on: [], ends: [] }; G.comp.forEach((c, i) => { let s = glyph(c.gi, true); if (s.comp) s = flatten(s, s.xs, s.ys); const T = c.tr || [1, 0, 0, 1], flip = T[0] * T[3] - T[1] * T[2] < 0; let st = 0;
+      for (const e of s.ends) { const ids = []; for (let k = st; k <= e; k++) ids.push(k); if (flip) ids.reverse(); for (const k of ids) { F.xs.push(s.xs[k] * T[0] + s.ys[k] * T[2] + xs[i]); F.ys.push(s.xs[k] * T[1] + s.ys[k] * T[3] + ys[i]); F.on.push(s.on[k]); } F.ends.push(F.xs.length - 1); st = e + 1; } }); return F; }
+  function glyph(g, raw = !shp) {
+    const cache = raw ? rawCache : shapedCache; if (cache.has(g)) return cache.get(g);
     const o0 = gOff(g), o1 = gOff(g + 1); let G;
     if (o1 === o0) G = { empty: true, xs: [], ys: [], ends: [] }; else {
       const nC = gdv.getInt16(o0); let p = o0 + 10;
@@ -102,10 +123,13 @@ export function instanceTTF(src, loc, names = {}) {
           for (let i = n; i < n + 4; i++) { dx[i] += (tx[i] ?? 0) * s; dy[i] += (ty[i] ?? 0) * s; } }
         dOff += size; } }
     const R = v => Math.floor(v + 0.5);
-    const xs = G.xs.map((v, i) => R(v + dx[i])), ys = G.ys.map((v, i) => R(v + dy[i]));
-    const np1 = pp1 + dx[n], np2 = pp2 + dx[n + 1]; const out = { ...G, xs, ys, advN: R(np2 - np1), pp1N: np1 };
+    let xs = G.xs.map((v, i) => R(v + dx[i])), ys = G.ys.map((v, i) => R(v + dy[i])), np1 = pp1 + dx[n], np2 = pp2 + dx[n + 1];
+    if (!raw) { if (G.comp && G.comp.some(c => c.tr)) { const F = flatten(G, xs, ys); G = { xs: F.xs, ys: F.ys, on: F.on, ends: F.ends }; xs = F.xs; ys = F.ys; }
+      if (G.comp) { ys = ys.map(y => y * shp.ky); xs = xs.map((x, i) => R(x * shp.sx + ys[i] * shp.t)); ys = ys.map(R); } else if (!G.empty) { const s = reshape(xs, ys, G.ends); xs = s[0].map(R); ys = s[1].map(R); }
+      const w = np2 - np1; np1 *= shp.sx; np2 = np1 + w * shp.sx + (w > 0 ? shp.track : 0); }
+    const out = { ...G, xs, ys, advN: R(np2 - np1), pp1N: np1 };
     if (!G.empty && !G.comp) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < xs.length; i++) { const x = xs[i], y = ys[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } out.bbox = [x0, y0, x1, y1]; }
-    else if (G.comp) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; G.comp.forEach((cp, i) => { const sg = glyph(cp.gi); if (sg.bbox) { const T = cp.tr || [1, 0, 0, 1]; for (const [x, y] of [[sg.bbox[0], sg.bbox[1]], [sg.bbox[2], sg.bbox[1]], [sg.bbox[0], sg.bbox[3]], [sg.bbox[2], sg.bbox[3]]]) { const X = x * T[0] + y * T[2] + xs[i], Y = x * T[1] + y * T[3] + ys[i]; a = Math.min(a, X); b = Math.min(b, Y); c = Math.max(c, X); d = Math.max(d, Y); } } }); out.bbox = a > 1e8 ? [0, 0, 0, 0] : [R(a), R(b), R(c), R(d)]; }
+    else if (G.comp) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; G.comp.forEach((cp, i) => { const sg = glyph(cp.gi, raw); if (sg.bbox) { const T = cp.tr || [1, 0, 0, 1]; for (const [x, y] of [[sg.bbox[0], sg.bbox[1]], [sg.bbox[2], sg.bbox[1]], [sg.bbox[0], sg.bbox[3]], [sg.bbox[2], sg.bbox[3]]]) { const X = x * T[0] + y * T[2] + xs[i], Y = x * T[1] + y * T[3] + ys[i]; a = Math.min(a, X); b = Math.min(b, Y); c = Math.max(c, X); d = Math.max(d, Y); } } }); out.bbox = a > 1e8 ? [0, 0, 0, 0] : [R(a), R(b), R(c), R(d)]; }
     out.lsbN = out.bbox ? R(out.bbox[0] - np1) : 0; cache.set(g, out); return out; }
   if (TM) TM.setup = _t() - _t0;
   // serialize glyphs
@@ -132,7 +156,7 @@ export function instanceTTF(src, loc, names = {}) {
   const headN = tb('head').slice(), hdv = rd(headN); hdv.setUint32(8, 0); hdv.setInt16(36, bb[0]); hdv.setInt16(38, bb[1]); hdv.setInt16(40, bb[2]); hdv.setInt16(42, bb[3]); hdv.setInt16(50, 1);
   const wght = Math.round(loc.wght ?? 400), italic = !!names.italic || /Italic|Oblique/.test(names.style || ''), bold = /\bBold\b/.test(names.style || ''); /* round 26: bold bit follows the style name, not the weight number */ let mac = hdv.getUint16(44) & ~3; if (bold) mac |= 1; if (italic) mac |= 2; hdv.setUint16(44, mac);
   const hheaN = tb('hhea').slice(), hhv = rd(hheaN); hhv.setUint16(34, nG); let mxa = 0; for (let g = 0; g < nG; g++) if (advs[g] > mxa) mxa = advs[g]; hhv.setUint16(10, mxa); let minL = 1e9, minR = 1e9, maxE = -1e9; for (let g = 0; g < nG; g++) { const G = glyph(g); if (!G.empty) { minL = Math.min(minL, G.lsbN); const rsb = advs[g] - (G.lsbN + G.bbox[2] - G.bbox[0]); minR = Math.min(minR, rsb); maxE = Math.max(maxE, G.lsbN + G.bbox[2] - G.bbox[0]); } } hhv.setInt16(12, minL); hhv.setInt16(14, minR); hhv.setInt16(16, maxE);
-  const os2N = tb('OS/2').slice(), ov = rd(os2N); ov.setUint16(4, Math.max(1, Math.min(1000, wght))); const wd = loc.wdth ?? 100; ov.setUint16(6, wd < 56 ? 1 : wd < 69 ? 2 : wd < 81 ? 3 : wd < 94 ? 4 : wd < 106 ? 5 : wd < 119 ? 6 : wd < 144 ? 7 : wd < 175 ? 8 : 9);
+  const os2N = tb('OS/2').slice(), ov = rd(os2N); ov.setUint16(4, Math.max(1, Math.min(1000, wght))); const wd = (loc.wdth ?? 100) * (shp ? shp.sx : 1); ov.setUint16(6, wd < 56 ? 1 : wd < 69 ? 2 : wd < 81 ? 3 : wd < 94 ? 4 : wd < 106 ? 5 : wd < 119 ? 6 : wd < 144 ? 7 : wd < 175 ? 8 : 9);
   let fs = ov.getUint16(62) & ~(1 | 32 | 64); fs |= (italic ? 1 : 0) | (bold ? 32 : 0) | (!italic && !bold ? 64 : 0); ov.setUint16(62, fs);
   // name table
   const nm = tb('name'), nv = rd(nm), nrec = nv.getUint16(2), strOff = nv.getUint16(4), recs = [];
