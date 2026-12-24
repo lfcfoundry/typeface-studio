@@ -34,3 +34,4 @@ dialog.twin{max-width:min(420px,calc(100vw - 32px));border:1px solid var(--line)
 #results input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 .studio-ask+#results #changeBox{margin-top:16px}
 #results input#change{width:auto}
+.change-peek{font-size:34px;line-height:1.2;overflow-wrap:anywhere;margin-bottom:8px}.change-peek:empty{display:none}#results .studio-h+.field{margin-top:6px}
