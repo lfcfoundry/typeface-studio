@@ -87,7 +87,7 @@ function domainMatches(tokens, brief) {
     all.push({ rule, start: tokens[startToken].start, end: tokens[endToken].end, sourceText: brief.slice(tokens[startToken].start, tokens[endToken].end), negated: false, tokenStart: startToken, tokenEnd: endToken + 1 });
   }
   const sourceSpecific = [
-    { pattern: /\bapertures?\s+of\s+e\s+and\s+a\b/i, concept: 'aperture.glyph-specific', explanation: 'The geometric recipe can widen e, but it has no independently tunable aperture on its double-storey a. The humanist a is a different single-storey construction.' },
+    { pattern: /\bapertures?\s+of\s+e\s+and\s+a\b/i, concept: 'aperture.glyph-specific', explanation: 'The geometric recipe can widen e, but it has no independently tunable aperture on its double-story a. The humanist a is a different single-storey construction.' },
     { pattern: /\bshorten(?:ing)?\s+(?:the\s+)?descenders?\b/i, concept: 'anatomy.unsupported', explanation: 'Descender length is not an exposed design parameter in these ten-glyph recipes.' }
   ];
   for (const item of sourceSpecific) {
