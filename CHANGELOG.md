@@ -5,6 +5,7 @@ Copyright (c) 2026 LFC Foundry. MIT License.
 What changed in Typeface Studio, in plain words, newest first. The long version (tests and browsers for each change) is kept privately by the maintainers.
 
 ## December 24
+- New one-screen look: type, see three clearly different large fonts, tap one, change it in your own words, and download. Six more open fonts are included. The other tools are under "More tools".
 - Typeface Studio understands far more of what you type: misspelled words, everyday wishes such as "easy to read on a sign", and follow-ups such as "too heavy" or "lose the serifs".
 - A "Say what you want different" box with quick buttons sits right under your font. It says what it understood, and you can undo each change.
 - The letters now show every width, weight, thick-thin, slant and spacing change you ask for, in all six built-in fonts. Before, some of them changed nothing you could see.

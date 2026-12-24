@@ -22,3 +22,15 @@ dialog.twin{max-width:min(420px,calc(100vw - 32px));border:1px solid var(--line)
 [data-panel=preview] .preview-toolbar{justify-content:flex-start;margin:14px 0}.letters-card,.pairs{margin-top:15px}.letters-card .like-row:last-child{margin-bottom:0}.pairs summary{cursor:pointer;font-weight:700;font-size:16px;min-height:28px}
 @media(max-width:700px){[data-panel=preview] .section-top{margin-bottom:8px}.shell:has([data-panel=preview].active) .hero{display:none}}
 [data-panel=preview] article>.preview-board:not(.specimen-more){min-height:0}[data-panel=preview] article>.card-head{margin:16px 0 0}
+
+.hero{padding:18px 0 14px}.hero h1{font-size:clamp(22px,3.2vw,34px);margin:0}.hero p,.hero .eyebrow,.coverage-pill{display:none}
+.shell:not(.tools) .workflow,.shell:not(.tools) .tools-only,.shell:not(.tools) .top-actions [data-action=project-download]{display:none}
+.shell:not(.tools) main{max-width:900px;margin:0 auto}
+.studio-ask textarea{min-height:76px}.studio-go{font-size:16px;padding:12px 22px}.studio-h{margin:22px 0 4px}
+.looks{display:grid;gap:12px;margin:12px 0}.look{display:block;width:100%;text-align:left;background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:14px 18px;min-width:0}
+.look[aria-pressed=true]{border-color:var(--green);box-shadow:0 0 0 3px var(--green)}
+.look-name{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}.look-big{display:block;font-size:clamp(34px,6vw,54px);line-height:1.15;overflow-wrap:anywhere}.look-small{display:block;font-size:17px;margin-top:6px;overflow-wrap:anywhere}
+#results .card,.tools-only .card{margin-top:14px}.tools-row{margin-top:18px}
+#results input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.studio-ask+#results #changeBox{margin-top:16px}
+#results input#change{width:auto}
