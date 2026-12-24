@@ -9,6 +9,6 @@ import Caveat from './Caveat.ttf.gz';
 import DancingScript from './DancingScript.ttf.gz';
 import PlayfairDisplay from './PlayfairDisplay.ttf.gz';
 import Oswald from './Oswald.ttf.gz';
-import Fredoka from './Fredoka.ttf.gz';
+import Baloo2 from './Baloo2.ttf.gz';
 import JosefinSans from './JosefinSans.ttf.gz';
-export const FONT_DATA = { Caveat, DancingScript, PlayfairDisplay, Oswald, Fredoka, JosefinSans, RobotoFlex, Fraunces, RobotoSerif, RobotoSlab, Nunito, RobotoMono };
+export const FONT_DATA = { Caveat, DancingScript, PlayfairDisplay, Oswald, Baloo2, JosefinSans, RobotoFlex, Fraunces, RobotoSerif, RobotoSlab, Nunito, RobotoMono };

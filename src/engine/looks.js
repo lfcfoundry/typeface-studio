@@ -8,7 +8,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const POOL = {
   RobotoFlex: { kind: 'sans', tags: /clean|modern|app|tech|neutral|corporate|simple|poster|sign|ui|screen|business|futur|industrial/ },
   Nunito: { kind: 'sans', tags: /round|friendly|soft|warm|kid|child|story|play|cute|gentle|toy/ },
-  Fredoka: { kind: 'sans', tags: /bubbl|chunk|kid|child|play|fun|toy|cartoon|cute|game|candy|party/ },
+  Baloo2: { kind: 'sans', tags: /bubbl|chunk|kid|child|play|fun|toy|cartoon|cute|game|candy|party/ },
   JosefinSans: { kind: 'sans', tags: /elegant|vintage|retro|deco|fashion|thin|geometric|wedding|boutique|chic|classy/ },
   Oswald: { kind: 'sans', tags: /tall|narrow|condens|poster|concert|rock|headline|sport|bold|loud|news|impact/ },
   Fraunces: { kind: 'serif', tags: /warm|story|vintage|craft|coffee|bakery|soft|old|charm|cozy|organic/ },

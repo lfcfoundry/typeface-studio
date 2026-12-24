@@ -12,7 +12,7 @@ export const BASES = {
   DancingScript: { name: 'Dancing Script', license: 'SIL OFL 1.1', author: 'The Dancing Script Project Authors', axes: { wght: [400, 700] } },
   PlayfairDisplay: { name: 'Playfair Display', license: 'SIL OFL 1.1', author: 'The Playfair Display Project Authors', axes: { wght: [400, 900] } },
   Oswald: { name: 'Oswald', license: 'SIL OFL 1.1', author: 'The Oswald Project Authors', axes: { wght: [200, 700] } },
-  Fredoka: { name: 'Fredoka', license: 'SIL OFL 1.1', author: 'The Fredoka Project Authors', axes: { wght: [300, 700], wdth: [75, 125] } },
+  Baloo2: { name: 'Baloo 2', license: 'SIL OFL 1.1', author: 'The Baloo 2 Project Authors', axes: { wght: [400, 800] } },
   JosefinSans: { name: 'Josefin Sans', license: 'SIL OFL 1.1', author: 'The Josefin Sans Project Authors', axes: { wght: [100, 700] } },
   RobotoMono: { file: 'fonts/RobotoMono.woff2', name: 'Roboto Mono', license: 'SIL OFL 1.1', author: 'The Roboto Mono Project Authors', axes: { wght: [100, 700] } },
 };
