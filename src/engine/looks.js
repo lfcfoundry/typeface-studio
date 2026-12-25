@@ -21,16 +21,17 @@ const POOL = {
 };
 // Looks drawn by Typeface Studio itself. They appear only when the words call for them, and then come first.
 const DRAWN = {
+  HandGothic: /\b(blackletter|black[- ]letter|fraktur|old english|medieval|(?<!century |franklin |news |trade )gothic(?![- ]sans))\b/,
   HandScript: /\b(wedding\w*|invit\w*|elegant|calligraph\w*|romantic|engag\w*|anniversary|bridal)\b/,
   HandBrush: /\b(bakery|bakeries|bread|pastry|pastries|cafe|café|coffee|diner|deli|shop sign|hand[- ]?painted|sign painter)\b/,
   HandBlade: /\b(horror|spooky|scary|creepy|halloween|haunt\w*|ghost\w*|zombie|thriller|sinister|eerie|monster)\b/,
 };
-const DRAWN_NAME = { HandScript: 'Drawn Script', HandBrush: 'Drawn Brush', HandBlade: 'Drawn Blade' };
-const DRAWN_TEXT = { HandScript: 'The first one is a joined pen script, drawn by Typeface Studio.', HandBrush: 'The first one is a fat sign brush, drawn by Typeface Studio.', HandBlade: 'The first one is a ragged, carved title letter, drawn by Typeface Studio.' };
+const DRAWN_NAME = { HandGothic: 'Drawn Gothic', HandScript: 'Drawn Script', HandBrush: 'Drawn Brush', HandBlade: 'Drawn Blade' };
+const DRAWN_TEXT = { HandGothic: 'The first one is a gothic blackletter, drawn by Typeface Studio.', HandScript: 'The first one is a joined pen script, drawn by Typeface Studio.', HandBrush: 'The first one is a fat sign brush, drawn by Typeface Studio.', HandBlade: 'The first one is a ragged, carved title letter, drawn by Typeface Studio.' };
 const KIND_TEXT = { hand: 'handwriting', serif: 'a serif font', sans: 'a sans font' };
 // what the first look is, when the sentence about weight and serifs would describe something else
 export const drawnText = (key, design) => { const id = String(key).split('|')[0], kind = POOL[id]?.kind; return DRAWN_TEXT[id] || (design && kind && !design.monospaced && kind !== (design.serifs ? 'serif' : 'sans') ? `The first one is ${KIND_TEXT[kind]}, picked for the feel of your words.` : ''); };
-export const drawnFor = words => { const w = String(words).toLowerCase(); return /\b(no|not|without)\b[^,.]{0,20}\b(hand|script|cursive|horror|spooky)/.test(w) ? [] : Object.keys(DRAWN).filter(id => DRAWN[id].test(w)); };
+export const drawnFor = words => { const w = String(words).toLowerCase(); return /\b(no|not|without)\b[^,.]{0,20}\b(hand|script|cursive|horror|spooky|blackletter|gothic|fraktur|medieval)/.test(w) ? [] : Object.keys(DRAWN).filter(id => DRAWN[id].test(w)); };
 const NAMED = /\b(hand|handwrit\w*|script|cursive|signature|calligraph\w*|marker|journal|diary|chalk)\b/;
 const SOFT_HAND = /\b(story\w*|wedding|invit\w*|sketch\w*|doodle)\b/;
 const NO_HAND = /\b(no|not|without|less|lose|drop|remove|ditch|instead of|rather than|get rid of|too)\b[^,.]{0,20}\b(hand|script|cursive)/;
@@ -83,7 +84,7 @@ export function rankLooks(design, words = '') {
   const first = hand ? rest[0] : near.id, drawn = drawnFor(w);
   return [...drawn, first, ...rest.filter(id => id !== first)];
 }
-const EVERY = { ...Object.fromEntries(Object.entries(POOL).map(([k, v]) => [k, v.kind])), HandScript: 'hand', HandBrush: 'hand', HandBlade: 'drawn' };
+const EVERY = { ...Object.fromEntries(Object.entries(POOL).map(([k, v]) => [k, v.kind])), HandScript: 'hand', HandBrush: 'hand', HandBlade: 'drawn', HandGothic: 'drawn' };
 /** The feel of a request: { score, empty }. `off` holds the styles the person took away. */
 export function feelOf(words, off, ask) { if (!styleReady()) return null; const f = styleOf(repaired(ask?.base || words)); for (const [t, skip] of ask?.feel || []) { const m = followStyle(f.score, t, skip); f.score = m.score; f.last = m; if (m.down?.[0] !== 'too much') for (const t in m.moved) (f.shift ||= {})[t] = (f.shift[t] || 0) + m.moved[t]; if (Object.keys(m.moved).length) f.empty = false; } let size = 0; for (const t in f.shift || {}) size += f.shift[t] ** 2; f.pull = Math.min(1, Math.sqrt(size)) * .6; for (const t of off || []) f.score[t] = Math.min(0, f.score[t]); return { ...f, words: feelWords(f.score) }; }
 /** What a follow-up asks for outright. `before` and `after` are the settings around it; the answer is kept in design.ask. */

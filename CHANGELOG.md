@@ -4,6 +4,11 @@ Copyright (c) 2026 LFC Foundry. MIT License.
 
 What changed in Typeface Studio, in plain words, newest first. The long version (tests and browsers for each change) is kept privately by the maintainers.
 
+## December 25 (blackletter and joined script)
+- Ask for blackletter, gothic, old English or medieval letters and get three hand-drawn blackletter fonts.
+- Ask for script, cursive or a signature and get three joined script fonts that differ in slant, height and weight.
+- The wording of your request changes how the hand-drawn letters are shaped.
+
 ## December 25 (smoother heavy fonts)
 - Heavy fonts have calmer edges, fewer pinholes, and clearer shapes for letters like 4, t and &.
 

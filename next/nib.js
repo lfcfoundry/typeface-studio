@@ -99,16 +99,21 @@ function hull(p) {
 }
 
 // style: pen (width), angle (degrees), wide (horizontal scale), tall (ascender and capital scale), thin (hairline share)
-export function gothic(ch, { pen = 24, angle = 40, wide = 1, tall: up = 1, thin = .22 } = {}) {
-  const g = GOTHIC[ch]; if (!g) return null;
+// Paths in, filled polygons out. `wide` comes back larger for a heavy pen, so the insides stay open.
+export function nibShapes(paths, { pen = 24, angle = 40, wide = 1, tall = 1, thin = .22 } = {}) {
   wide *= Math.max(1, pen / 24) ** .8;
-  const a = angle * Math.PI / 180, cx = Math.cos(a), cy = Math.sin(a), k = .5 + wide * .5, shapes = [];
-  const fit = ([x, y]) => [x * wide + pen * .2, y > 100 ? 100 + (y - 100) * up : y < 0 ? y * up : y];
-  for (const path of g.slice(1)) {
-    const side = path[0] === 's', hair = side || path[0] === 'h';
-    const w = hair ? pen * thin : pen, t = pen * .09, pts = points(path).map(fit).map(([x, y]) => [side ? x + pen * .95 : x, y]);
+  const a = angle * Math.PI / 180, cx = Math.cos(a), cy = Math.sin(a), shapes = [];
+  const fit = ([x, y]) => [x * wide + pen * .2, y > 100 ? 100 + (y - 100) * tall : y < 0 ? y * tall : y];
+  for (const path of paths) {
+    const side = path[0] === 's', hair = side || path[0] === 'h', w = hair ? pen * thin : pen, t = pen * .09;
+    const pts = points(path).map(fit).map(([x, y]) => [side ? x + pen * .95 : x, y]);
     const nib = ([x, y]) => [-1, 1].flatMap(i => [-1, 1].map(j => [x + i * cx * w / 2 - j * cy * t, y + i * cy * w / 2 + j * cx * t]));
     for (let i = 1; i < pts.length; i++) shapes.push(hull([...nib(pts[i - 1]), ...nib(pts[i])]));
   }
-  return { advance: g[0] * wide * (ch === ' ' ? k : 1) + pen * .4, shapes };
+  return { shapes, wide };
+}
+export function gothic(ch, style = {}) {
+  const g = GOTHIC[ch]; if (!g) return null;
+  const n = nibShapes(g.slice(1), style);
+  return { advance: g[0] * n.wide + (style.pen || 24) * .4, shapes: n.shapes };
 }
