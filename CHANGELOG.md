@@ -4,6 +4,10 @@ Copyright (c) 2026 LFC Foundry. MIT License.
 
 What changed in Typeface Studio, in plain words, newest first. The long version (tests and browsers for each change) is kept privately by the maintainers.
 
+## December 25 (afternoon)
+- Cleaner letter edges: straight sides are straight, corners are sharp and curves are smooth.
+- The three fonts for a request now differ more, in weight, width or style.
+
 ## December 25 (later)
 - Typeface Studio is new from the ground up. Say what a font is for and three new fonts are drawn for your words, on your device.
 - Change a font with taps: bolder, thinner, wider, narrower, slanted, serifs, ten feels and seven finishes, with Undo.
