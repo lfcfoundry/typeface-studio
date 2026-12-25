@@ -6,7 +6,7 @@ import { SCRIPT, BRUSH, BLADE, CAPS, COMMON } from './hand-glyphs.js';
 export const HAND = {
   HandScript: { pen: 'script', own: SCRIPT, caps: CAPS, scale: 4, space: 70, gap: 0, x: 100, cap: 232, slant: 0.45, lift: 1.3, wght: 300, max: 1.9 },
   HandBrush: { pen: 'brush', own: BRUSH, caps: CAPS, scale: 4.3, space: 52, gap: 13, x: 100, cap: 170, slant: 0.08, lift: 1, wght: 450, max: 1.35 },
-  HandBlade: { pen: 'blade', own: BLADE, caps: CAPS, scale: 4.3, space: 56, gap: 13, x: 105, cap: 184, slant: 0, lift: 1.06, wght: 300, max: 1.6 },
+  HandBlade: { pen: 'blade', own: BLADE, caps: CAPS, scale: 4.3, space: 56, gap: 13, x: 105, cap: 184, slant: 0, lift: 1.06, wght: 300, max: 1.6, boldMax: 2 },
 };
 
 function points(d) {
@@ -147,7 +147,7 @@ export function handFont(base, names = {}) {
   if (!look) throw new Error(`Unknown drawn look: ${base.id}`);
   const k = look.scale, sx = base.shape?.sx || 1, lean = look.slant + Math.tan((base.shape?.slant || 0) * Math.PI / 180), track = (base.shape?.track || 0) * 1000;
   // each look has the weight its own words usually ask for; heavier or lighter requests move the pen from there
-  const weight = Math.max(0.85, Math.min(look.max, 1 + ((base.variation?.wght ?? look.wght) - look.wght) / 300));
+  const weight = Math.max(0.85, Math.min(names.style === 'Bold' && look.boldMax || look.max, 1 + ((base.variation?.wght ?? look.wght) - look.wght) / 300));
   const cap = Math.round(look.cap * k), font = createFont({ family: names.family || 'Drawn Look', style: names.style || 'Regular', designer: names.designer || '',
     copyright: names.copyright || '', license: names.license || '', unitsPerEm: 1000, ascender: 1050, descender: -520, capHeight: Math.min(cap, 950), xHeight: Math.round(look.x * k) });
   const chars = new Set([...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', ...Object.keys(COMMON), ...ACCENTED, ...Object.keys(PUNCT_ALIAS), 'ł', 'Ł']);
