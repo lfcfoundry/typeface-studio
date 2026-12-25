@@ -1,7 +1,8 @@
 // Three clearly different fonts for one request. The first look is the closest match to the words (realBase);
 // the others come from different font families that still respect what was asked (serifs or not, same width to every letter).
 import { BASES, wghtFromStem } from './fontbase.js';
-import { realBase } from '../core/brief.js';
+import { realBase, repaired } from '../core/brief.js';
+import { styleOf, styleReady, nearness, feelWords } from '../core/style.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // kind: sans | serif | hand. tags: words in the request that make this family a better pick.
@@ -26,7 +27,9 @@ const DRAWN = {
 };
 const DRAWN_NAME = { HandScript: 'Drawn Script', HandBrush: 'Drawn Brush', HandBlade: 'Drawn Blade' };
 const DRAWN_TEXT = { HandScript: 'The first one is a joined pen script, drawn by Typeface Studio.', HandBrush: 'The first one is a fat sign brush, drawn by Typeface Studio.', HandBlade: 'The first one is a ragged, carved title letter, drawn by Typeface Studio.' };
-export const drawnText = key => DRAWN_TEXT[key] || '';
+const KIND_TEXT = { hand: 'handwriting', serif: 'a serif font', sans: 'a sans font' };
+// what the first look is, when the sentence about weight and serifs would describe something else
+export const drawnText = (key, design) => { const id = String(key).split('|')[0], kind = POOL[id]?.kind; return DRAWN_TEXT[id] || (design && kind && !design.monospaced && kind !== (design.serifs ? 'serif' : 'sans') ? `The first one is ${KIND_TEXT[kind]}, picked for the feel of your words.` : ''); };
 export const drawnFor = words => { const w = String(words).toLowerCase(); return /\b(no|not|without)\b[^,.]{0,20}\b(hand|script|cursive|horror|spooky)/.test(w) ? [] : Object.keys(DRAWN).filter(id => DRAWN[id].test(w)); };
 const NAMED = /\b(hand|handwrit\w*|script|cursive|signature|calligraph\w*|marker|journal|diary|chalk)\b/;
 const SOFT_HAND = /\b(story\w*|wedding|invit\w*|sketch\w*|doodle)\b/;
@@ -79,8 +82,18 @@ export function rankLooks(design, words = '') {
   const first = hand ? rest[0] : near.id, drawn = drawnFor(w);
   return [...drawn, first, ...rest.filter(id => id !== first)];
 }
-export function threeLooks(design, words, page = 0) {
-  const all = rankLooks(design, words);
+const EVERY = { ...Object.fromEntries(Object.entries(POOL).map(([k, v]) => [k, v.kind])), HandScript: 'hand', HandBrush: 'hand', HandBlade: 'drawn' };
+/** The feel of a request: { score, empty }. `off` holds the styles the person took away. */
+export function feelOf(words, off) { if (!styleReady()) return null; const f = styleOf(repaired(words)); for (const t of off || []) f.score[t] = Math.min(0, f.score[t]); return { ...f, words: feelWords(f.score) }; }
+// looks in order of how near their feel is to the request; what was asked outright (serifs, no script) is kept
+function byFeel(words, off) {
+  const f = feelOf(words, off); if (!f || f.empty) return null;
+  const w = words.toLowerCase(), noHand = NO_HAND.test(w), sans = /\b(sans|(no|without) serifs?)\b/.test(w), serif = !sans && /\bserifs?\b/.test(w);
+  const at = id => nearness(f.score, id) - ((noHand && EVERY[id] === 'hand') || (serif && EVERY[id] !== 'serif') || (sans && EVERY[id] !== 'sans') || (id === 'HandBlade' && f.score.Dis < .5) ? 2 : 0);
+  return Object.keys(EVERY).map(id => [id, at(id)]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+}
+export function threeLooks(design, words, page = 0, off = null) {
+  const all = (!design.monospaced && byFeel(words, off)) || rankLooks(design, words);
   return [0, 1, 2].map(i => all[(page * 3 + i) % all.length]);
 }
 

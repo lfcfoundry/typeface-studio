@@ -38,3 +38,4 @@ dialog.twin{max-width:min(420px,calc(100vw - 32px));border:1px solid var(--line)
 
 /* the drawn looks have tall capitals and loops */
 .look[data-look^="Hand"] .look-big{padding-top:.22em;line-height:1.35}
+.feel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px}.feel[hidden]{display:none}.feel-label{font-size:14px;color:var(--muted)}.feel .button{text-transform:none}

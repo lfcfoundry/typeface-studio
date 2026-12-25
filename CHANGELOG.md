@@ -4,6 +4,9 @@ Copyright (c) 2026 LFC Foundry. MIT License.
 
 What changed in Typeface Studio, in plain words, newest first. The long version (tests and browsers for each change) is kept privately by the maintainers.
 
+## December 25
+- Fonts are now picked by the feel of your whole request. The app shows the feel it read, and you can take any word away.
+
 ## December 24 (later)
 - The script capital I was redrawn so it no longer reads like a 2.
 - Three looks drawn by Typeface Studio itself: a joined script for wedding and invitation words, a sign brush for bakery and café words, and a ragged blade for horror words. They download as real fonts.
