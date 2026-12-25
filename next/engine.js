@@ -35,17 +35,18 @@ export function machine(m, module) {
 }
 // ---- tracing ----
 let T = .45;
-export function trace(big, seen) {
-  seen.fill(0); const out = [], W = WO, inside = (r, c) => big[r * W + c] > T;
-  for (let r = 1; r < HO - 1; r++) for (let c = 0, i = r * W; c < W - 1; c++, i++) { if ((big[i] > T) === (big[i + 1] > T) || seen[i]) continue;
+/** room: the part of the picture that can hold ink ([left, right, top, bottom]); the whole picture when left out. */
+export function trace(big, seen, room = [0, WO - 1, 1, HO - 1]) {
+  seen.fill(0); const out = [], W = WO, [c0, c1, r0, r1] = room;
+  for (let r = r0; r < r1; r++) for (let c = c0, i = r * W + c0, on = big[i] > T; c < c1; c++, i++) { const was = on; on = big[i + 1] > T; if (was === on || seen[i]) continue;
     // walk the edge with the inside on the left; an edge is kind 0 (between i and i+1) or 1 (between i and i+W)
     const pts = []; let R = r, C = c, k = 0, dr = big[i] > T ? -1 : 1, dc = 0, guard = 0;
     do { const p = R * W + C, a = big[p], b = k ? big[p + W] : big[p + 1], f = (T - a) / (b - a); pts.push(k ? C : C + f, k ? R + f : R); if (!k) seen[p] = 1;
       // the cell we are entering: its top left corner
       const cr = k ? R : dr > 0 ? R : R - 1, cc = k ? (dc > 0 ? C : C - 1) : C; if (cr < 0 || cc < 0 || cr >= HO - 1 || cc >= W - 1) break;
-      const tl = inside(cr, cc), tr = inside(cr, cc + 1), bl = inside(cr + 1, cc), br = inside(cr + 1, cc + 1), side = k ? (dc > 0 ? 3 : 1) : dr > 0 ? 0 : 2; // side we came in by: 0 top 1 right 2 bottom 3 left
-      const e = [tl !== tr, tr !== br, bl !== br, tl !== bl]; let go; const cnt = e[0] + e[1] + e[2] + e[3];
-      if (cnt === 2) go = [0, 1, 2, 3].find(s => s !== side && e[s]); else go = tl ? [3, 2, 1, 0][side] : [1, 0, 3, 2][side]; // touching corners: the inside parts stay apart
+      const o = cr * W + cc, tl = big[o] > T, tr = big[o + 1] > T, bl = big[o + W] > T, br = big[o + W + 1] > T, side = k ? (dc > 0 ? 3 : 1) : dr > 0 ? 0 : 2; // side we came in by: 0 top 1 right 2 bottom 3 left
+      let go; if (tl !== tr && tr !== br && br !== bl) go = tl ? 3 - side : side ^ 1; // touching corners: the inside parts stay apart
+      else go = side !== 0 && tl !== tr ? 0 : side !== 1 && tr !== br ? 1 : side !== 2 && bl !== br ? 2 : 3;
       if (go === 0) { R = cr; C = cc; k = 0; dr = -1; } else if (go === 2) { R = cr + 1; C = cc; k = 0; dr = 1; } else if (go === 3) { R = cr; C = cc; k = 1; dc = -1; } else { R = cr; C = cc + 1; k = 1; dc = 1; }
     } while ((R !== r || C !== c || k) && ++guard < 40000);
     if (pts.length > 16) out.push(pts); }
@@ -56,32 +57,62 @@ function simplify(p, tol) { const n = p.length / 2, keep = new Uint8Array(n + 1)
   const o = []; for (let i = 0; i < n; i++) if (keep[i]) o.push([X(i), -Y(i)]); return o; }
 const area = c => { let a = 0; for (let i = 0; i < c.length; i++) { const [x, y] = c[i], [u, v] = c[(i + 1) % c.length]; a += x * v - u * y; } return a / 2; };
 /** One letter as font curves: [[x, y, onCurve], ...] per outline, in 1000 units. */
-export function outline(k, lsb, ref, plain) {
-  let cs = trace(k.big, k.seen).map(p => { const v = plain ? null : clean(p); return v ? v.map(q => [q[0], -q[1], q[2]]) : simplify(p, 1.6); }).filter(c => c.length >= 3).map(c => [c, area(c)]).filter(c => Math.abs(c[1]) > 1.2 * S * S); if (!cs.length) return [];
+export function outline(k, lsb, ref, plain, soft, lines = trace(k.big, k.seen)) {
+  let cs = lines.map(p => { const v = plain ? null : clean(p, true, soft); return v ? v.map(q => [q[0], -q[1], q[2]]) : simplify(p, 1.6); }).filter(c => c.length >= 3).map(c => [c, area(c)]).filter(c => Math.abs(c[1]) > 1.2 * S * S); if (soft > 3 && cs.length > 2) { const holes = cs.filter(c => Math.abs(c[1]) > 4 * S * S); if (holes.length > 1) cs = holes; } // a pinhole beside a real opening is filled if (!cs.length) return [];
   const main = cs.reduce((a, b) => Math.abs(b[1]) > Math.abs(a[1]) ? b : a); cs = cs.map(c => main[1] > 0 ? c[0].reverse() : c[0]); let left = 1e9; for (const c of cs) for (const p of c) left = Math.min(left, p[0]); if (ref != null) { left = ref; lsb = 0; }
   return cs.map(c => { const q = c.map(([x, y, on]) => [((x - left) / S) * U + lsb * 1000, (y / S + 2 + .70 * 64) * U, on]), n = q.length; if (q[0][2] !== undefined) return q.map(p => [Math.round(p[0]), Math.round(p[1]), p[2]]);
     return q.map((p, i) => { const a = q[(i + n - 1) % n], b = q[(i + 1) % n], ax = p[0] - a[0], ay = p[1] - a[1], bx = b[0] - p[0], by = b[1] - p[1]; return [Math.round(p[0]), Math.round(p[1]), (ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by) + 1e-9) < .6 ? 1 : 0]; }); });
 }
 const RAW = new Set(['worn', 'drips', 'pixels']); // finishes whose rough edge is the point
 const mixed = (z, how) => how && how.to ? z.map((v, i) => v * (1 - how.by) + how.to[i] * how.by) : z;
-export function drawLetter(m, k, z, c, how) { T = how && how.edge || .45; k.code.set(z); const twin = twinOf(k, z, c); k.code.set(mixed(z, how)); k.letter(c); if (!how || !(how.to || how.edge)) keep(k, z, c); const l = judge(k, c, twin); k.enlarge(); if (how && how.fx) EFFECTS[how.fx](k.big, c, how.seed || 1, { stem: how.stem || 30 }); const [lsb, adv] = spacing(m, z, c); const cs = outline(k, lsb, null, how && RAW.has(how.fx)); T = .45; return { adv: Math.max(100, Math.round(adv * 1000)), cs, ...l, how }; }
+/** The part of the enlarged picture that holds the letter now on the map, grown by some map dots. */
+function roomOf(map, grow = 0) { let x0 = 80, x1 = 0, y0 = 64, y1 = 0; for (let y = 0, i = 0; y < 64; y++) for (let x = 0; x < 80; x++, i++) if (map[i] > .15) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; } const g = 4 + Math.ceil(grow); return [Math.max(0, (x0 - g) * S + 16), Math.min(WO - 1, (x1 + g + 3) * S), Math.max(1, (y0 - g) * S + 16), Math.min(HO - 1, (y1 + g + 3) * S)]; }
+/** Draw letter c on the map and enlarge it. how.core: a lighter version of the design, thickened afterward by how.fat map dots. */
+function ready(k, z, c, how) { k.code.set(how && how.core || mixed(z, how)); k.letter(c); const l = () => { k.enlarge(); if (how && how.fat) thicken(k.big, how.fat * S, how.fat * S * RISE); }; return l; }
+const RISE = .75; // thickening grows a letter less upward than sideways, like a drawn bold
+export const softFor = thick => Math.max(0, Math.min(14, (thick - 3) * 7)); // how much to calm the edges, by how heavy the letter is
+export function drawLetter(m, k, z, c, how) { T = how && how.edge || .45; k.code.set(z); const twin = twinOf(k, z, c), go = ready(k, z, c, how); if (!how || !(how.to || how.edge || how.core)) keep(k, z, c); const l = judge(k, c, twin); if (how && how.core) l.ink = how.ink; go(); return finished(m, k, z, c, how, l, how && how.fx ? null : trace(k.big, k.seen, roomOf(k.map, how && how.fat || 0))); }
+/** From the enlarged picture to the finished letter. lines: its traced edges, or null when a finish still has to be put on. */
+function finished(m, k, z, c, how, l, lines) { const soft = how && how.soft != null ? how.soft : softFor(l.thick); if (how && how.fx) { EFFECTS[how.fx](k.big, c, how.seed || 1, { stem: how.stem || 30 }); } const [lsb, adv] = spacing(m, z, c), cs = outline(k, lsb, null, how && RAW.has(how.fx), soft, how && how.fx ? undefined : lines); T = .45; return { adv: Math.max(100, Math.round(adv * 1000)), cs, ...l, wob: lines ? wobble(lines, c) : 0, how: how && { ...how, soft } }; }
 /** Try other ways to draw one letter that came out clogged or broken; returns the best one. base: { c, cost, lost, top } of the poor one, usual: { thick, ink } of the whole font. */
-export function repairLetter(m, k, z, base, usual, donors, fx, heavier) { const c = base.c; k.code.set(z); const twin = twinOf(k, z, c), ways = [...(base.lost ? [{ edge: .34 }, { edge: .27 }] : [{ edge: .55 }, { edge: .65 }]), ...donors.flatMap(to => [{ to, by: .4 }, { to, by: .7 }])]; let best = null, cost = base.cost;
-  ways.forEach((way, i) => { if (cost < .3) return; let w = way; const draw = () => { T = w.edge || .45; k.code.set(mixed(z, w)); k.letter(c); return judge(k, c, twin); }; let l = draw();
+export function repairLetter(m, k, z, base, usual, donors, fx, heavier) { const c = base.c; fresh(z); k.code.set(z); const twin = twinOf(k, z, c), heavy = usual.thick > HEAVY && !LEAN.has(CHARS[c]), soft = heavy ? softFor(usual.thick) : undefined, ways = heavy && !base.lost ? [...(heavier ? [{ core: 2.4 }] : []), ...donors.map(to => ({ to, by: .7 })), { edge: .57 }] : [...(base.lost ? [{ edge: .34 }, { edge: .27 }] : [{ edge: .55 }, { edge: .65 }]), ...donors.flatMap(to => [{ to, by: .4 }, { to, by: .7 }])]; let best = null, cost = base.cost;
+  let done = null; ways.forEach((way, i) => { if (cost < (heavy ? .6 : .3)) return; let w = way, go; const draw = () => { T = w.edge || .45; go = ready(k, z, c, w); return judge(k, c, twin); };
     // a helper font of another weight is first moved to the weight of this one, so the mended letter does not stand out
-    if (w.to && heavier && !LEAN.has(CHARS[c])) { const r = l.ink / usual.ink; if (r < .92 || r > 1.09) { const v = Math.max(-3, Math.min(3, Math.log(1 / r) * 6)); w = { ...w, to: w.to.map((x, j) => x + heavier[j] * v / w.by) }; l = draw(); } }
-    const p = clogged({ c, ...l }, usual) + Math.max(0, Math.abs(l.top - base.top) - 1.5) * .2 + (i + 1) * .03; if (p < cost - .15) { cost = p; best = w; } }); T = .45; return best ? { ...drawLetter(m, k, z, c, { ...best, ...fx }), fixed: 1 } : null; }
+    const n = donors.indexOf(way.to), shifted = v => { w = { ...way, to: way.to.map((x, j) => x + heavier[j] * v / way.by) }; }, known = heavy && way.to; if (known) { const by = n + ':' + way.by; if (!shift.has(by)) { T = .45; k.code.set(mixed(z, way)); k.letter(MIDDLE); const r = judge(k, MIDDLE, null).ink / usual.ink; shift.set(by, r < .92 || r > 1.09 ? Math.max(-3, Math.min(3, Math.log(1 / r) * 6)) : 0); } if (shift.get(by)) shifted(shift.get(by)); }
+    if (w.core) w = { core: z.map((x, j) => x - heavier[j] * way.core) }; let l = draw(), holes = 0;
+    if (w.core) { const thin = l.ink; if (thin >= usual.ink) return; w.fat = Math.min(3, (usual.ink - thin) * INK[c] / 100 * 1.1); w.ink = usual.ink; l = { ...l, ink: usual.ink, thick: l.thick + w.fat }; }
+    if (w.to && heavier && !known && !LEAN.has(CHARS[c])) { const r = l.ink / usual.ink; if (r < .92 || r > 1.09) { const v = Math.max(-3, Math.min(3, Math.log(1 / r) * 6)); shifted(v); l = draw(); } }
+    let p = clogged({ c, ...l }, usual) + (heavy ? (Math.abs(l.top - base.top) + Math.abs(l.low - base.low)) * .35 : Math.max(0, Math.abs(l.top - base.top) - 1.5) * .2) + (i + 1) * .03; if (p >= cost - .15 || (heavy && Math.abs(l.top - base.top) + Math.abs(l.low - base.low) > 1)) return; /* a mended letter keeps its height */ let lines = null;
+    if (heavy) { const room = roomOf(k.map, w.fat || 0); if (w.core) { k.enlarge(); holes = open(trace(k.big, k.seen, room)); } go(); lines = trace(k.big, k.seen, room); const turns = wobble(lines, c); p += rough(turns, c, usual.wob) + (usual.wob > .3 ? Math.max(0, Math.min(usual.wob, base.wob) - turns - .3) * 1.5 : 0) /* serifs must stay */ + (w.core ? Math.abs(open(lines) - holes) * 2 : 0); if (p >= cost - .15) return; }
+    cost = p; best = w; done = heavy ? finished(m, k, z, c, { ...w, ...fx, soft }, l, fx ? null : lines) : null; }); T = .45; return best ? { ...(done || drawLetter(m, k, z, c, { ...best, ...fx, soft })), fixed: 1 } : null; }
+const open = lines => lines.filter(p => { let a = 0; for (let i = 0, n = p.length; i < n; i += 2) a += p[i] * p[(i + 3) % n] - p[(i + 2) % n] * p[i + 1]; return Math.abs(a / 2) > 5 * S * S; }).length; // parts and openings large enough to see
+const shift = new Map(), MIDDLE = CHARS.indexOf('n'); // how far each helper font is moved for a heavy design, always measured on the n so the same request draws the same font every time
+// How many full turns the edge of each letter usually makes. A bumpy edge makes more.
+export const HEAVY = 3.4;
+const SPIN = [3.34,3.66,2.56,2.15,3.24,2.73,3.4,3.31,1.57,1.96,3.48,1.65,4.37,3.18,2,2.68,3.21,3.57,3.39,2.18,2.12,2.21,4.37,3.46,2.29,2.71,3.74,2.98,2.47,3.11,3.25,3.5,3.86,2.81,2.05,2.56,3.33,1.41,4.04,2.49,2,3.16,3.04,2.18,3.31,3.28,2.53,2.09,4.15,3.37,2.7,2.64,2.01,2.47,3.02,3.94,3.74,3.57,3.33,2.01,3.94,3.28,1,1.19,2.06,3.19,1.02,2.06,1.06,2,2.15,1.55,1.56,5.66], rough = (w, c, own = 0) => Math.max(0, w - own - .15) * 1.6 + (/[agIQ]/.test(CHARS[c]) ? 0 : Math.max(0, -w - .3) * 1.5); // too few turns: part of the letter has melted away
+function wobble(lines, c) { let sum = 0; for (const p of lines) { const n0 = p.length / 2; if (n0 < 30) continue; let L = 0; for (let i = 0; i < n0; i++) { const j = (i + 1) % n0; L += Math.hypot(p[j * 2] - p[i * 2], p[j * 2 + 1] - p[i * 2 + 1]); } const n = Math.round(L / 6), X = [], Y = []; if (n < 8) { sum++; continue; } if (n < 13) sum += .5; // an opening this small reads as a pinhole
+    for (let i = 0, q = 0, d = 0; q < n; i++) { const a = i % n0, b = (i + 1) % n0; if (d >= q * L / n) { X.push(p[a * 2]); Y.push(p[a * 2 + 1]); q++; } d += Math.hypot(p[b * 2] - p[a * 2], p[b * 2 + 1] - p[a * 2 + 1]); if (i > n0 * 2) break; }
+    const N = X.length; let last = null, s = 0; for (let i = 0; i <= N; i++) { const a = (i + 2) % N, b = (i + N - 1) % N, t = Math.atan2(Y[a] - Y[b], X[a] - X[b]); if (last !== null) { const d = t - last; s += Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); } last = t; } sum += s / 2 / Math.PI; } return sum - SPIN[c]; }
+// ---- thickening: every point of the edge moves outward by the same distance (a little less up and down) ----
+const reach = new Float64Array(WO * HO), at1 = new Float64Array(WO), foot = new Int32Array(WO), edge1 = new Float64Array(WO + 1), col = new Float64Array(HO);
+function nearest(n, from, to, w) { let k = -1; for (let i = 0; i < n; i++) { const a = from(i); if (a >= 1e8) continue; let s = -1e9; while (k >= 0) { const j = foot[k]; s = ((a - at1[k]) / w + (i * i - j * j)) / (2 * (i - j)); if (s <= edge1[k]) k--; else break; } k++; foot[k] = i; at1[k] = a; edge1[k] = k ? s : -1e9; } if (k < 0) return; for (let i = 0, t = 0; i < n; i++) { while (t < k && edge1[t + 1] < i) t++; to(i, (i - foot[t]) ** 2 * w + at1[t]); } }
+export function thicken(big, rx, ry) { let x0 = WO, x1 = 0, y0 = HO, y1 = 0; for (let y = 0, i = 0; y < HO; y++) for (let x = 0; x < WO; x++, i++) if (big[i] > T) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; } if (x1 < x0) return;
+  const pad = Math.ceil(rx) + 3; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(WO - 1, x1 + pad); y1 = Math.min(HO - 1, y1 + pad); const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  for (let y = 0; y < h; y++) { const o = (y + y0) * WO + x0, q = y * w; for (let i = 0; i < w; i++) reach[q + i] = 1e9; nearest(w, i => big[o + i] > T ? 0 : 1e9, (i, d) => { reach[q + i] = d; }, 1); }
+  for (let x = 0; x < w; x++) { for (let y = 0; y < h; y++) col[y] = reach[y * w + x]; nearest(h, i => col[i], (i, d) => { reach[i * w + x] = d; }, (rx / ry) ** 2); }
+  // the letter is then pressed back to its old height between the baseline and the top of the capitals
+  big.fill(0); const tall = 26 * S, base = 46.8 * S; for (let y = 0; y < HO; y++) { const v = base - (base - y) * (tall + 2 * ry) / tall + ry - y0, a = Math.floor(v); if (a < 0 || a + 1 >= h) continue; const u = v - a; for (let x = 0; x < w; x++) big[y * WO + x + x0] = T + (rx + .5 - Math.sqrt(reach[a * w + x]) * (1 - u) - Math.sqrt(reach[(a + 1) * w + x]) * u) * .05; } }
 // Where a blend cannot decide between two shapes the map stays gray. This is the usual share of gray along the edge of each letter.
 const USUAL = [86,83,74,77,82,85,81,81,78,83,80,81,91,85,75,79,85,83,82,78,77,77,87,77,81,80,86,80,71,79,81,90,90,78,77,82,83,78,86,79,73,80,83,85,88,81,76,76,86,79,84,82,79,90,90,97,114,97,90,93,90,100,70,85,78,93,79,89,97,81,86,91,89,120];
 // and this is how thick each letter's strokes usually are beside the middle letter of its font
 const INK = [100,109,92,108,104,105,98,108,105,102,98,103,108,104,99,107,101,107,94,104,102,95,103,90,95,97,98,104,87,106,95,100,102,104,91,95,100,107,105,102,95,105,106,101,87,100,102,90,98,85,92,92,102,106,95,95,110,98,100,94,101,100,68,77,89,86,75,76,78,70,76,92,91,106];
 const LEAN = new Set('lIij1.,!?\'"-:;()');
 /** How far a letter is from a clean one: wrong parts or holes, too thick or thin beside its neighbors, strokes too faint to show, or half-drawn. */
-export const clogged = (g, usual) => { const w = g.thick / usual.thick, r = g.ink / usual.ink; return g.bad * 2 + Math.max(0, w - 1.4) * 4 + (LEAN.has(CHARS[g.c]) ? 0 : Math.max(0, .88 - r) * 7 + Math.max(0, r - 1.16) * 5) + Math.min(2, g.lost / 12) + Math.max(0, g.blur - 1.15) * 3; };
+export const clogged = (g, usual) => { const w = g.thick / usual.thick, r = g.ink / usual.ink; return g.bad * 2 + Math.max(0, w - 1.4) * 4 + (LEAN.has(CHARS[g.c]) ? 0 : Math.max(0, .88 - r) * 7 + Math.max(0, r - 1.16) * 5) + Math.min(2, g.lost / 12) + Math.max(0, g.blur - 1.15) * 3 + (usual.thick > HEAVY && g.wob && !LEAN.has(CHARS[g.c]) ? rough(g.wob, g.c, usual.wob) : 0); };
 /** What the letter now on the map is like. */
-export function judge(k, c, twin) { let ink = 0, edge = 0, gray = 0, top = -1; const map = k.map; for (let y = 1; y < 63; y++) for (let i = y * 80 + 1, n = i + 78; i < n; i++) { const p = map[i], on = p > T; if (on) { ink++; if (top < 0) top = y; } gray += p < .5 ? p : 1 - p; if (on !== map[i + 1] > T) edge++; if (on !== map[i + 80] > T) edge++; }
+export function judge(k, c, twin) { let ink = 0, edge = 0, gray = 0, top = -1, low = 0; const map = k.map; for (let y = 1; y < 63; y++) for (let i = y * 80 + 1, n = i + 78; i < n; i++) { const p = map[i], on = p > T; if (on) { ink++; low = y; if (top < 0) top = y; } gray += p < .5 ? p : 1 - p; if (on !== map[i + 1] > T) edge++; if (on !== map[i + 80] > T) edge++; }
   let lost = 0; for (let y = 3; y < 61; y++) for (let i = y * 80 + 3, n = i + 74; i < n; i++) if (map[i] > .2 && map[i] <= T) { let far = true; for (let d = -2; d < 3 && far; d++) for (let e = -2; e < 3; e++) if (map[i + d * 80 + e] > T) { far = false; break; } if (far) lost++; }
-  let bad = flaws(map, CHARS[c]); if (twin) { const a = shapeOf(map); let s = 0; if (a) for (let i = 0; i < a.length; i++) s += a[i] * twin[i]; if (!a || s > TWIN[CHARS[c]][1]) bad++; } return { bad, thick: thickest(map), ink: ink / (edge + 1) * 100 / INK[c], blur: gray / (edge + 1) * 100 / USUAL[c], lost: lost < 5 ? 0 : lost, top }; }
+  let bad = flaws(map, CHARS[c]); if (CHARS[c] === 'e' && holeLow > top + (low - top) * .68) bad++; /* the opening of an e ends at its bar */ if (twin) { const a = shapeOf(map); let s = 0; if (a) for (let i = 0; i < a.length; i++) s += a[i] * twin[i]; if (!a || s > TWIN[CHARS[c]][1]) bad++; } return { bad, thick: thickest(map), ink: ink / (edge + 1) * 100 / INK[c], blur: gray / (edge + 1) * 100 / USUAL[c], lost: lost < 5 ? 0 : lost, top, low }; }
 const dist = new Float32Array(5120);
 /** The thickest place in a letter, in map dots. A filled-in letter has one much thicker than its neighbors. */
 export function thickest(map) { let best = 0; for (let y = 0, i = 0; y < 64; y++) for (let x = 0; x < 80; x++, i++) dist[i] = map[i] <= T ? 0 : !x || !y || x === 79 ? 1 : Math.min(dist[i - 1] + 1, dist[i - 80] + 1, dist[i - 81] + 1.4, dist[i - 79] + 1.4);
@@ -105,10 +136,10 @@ export function fontFile(name, glyphs, kerns = [], bold = false) { // glyphs: [{
 // ---- how cleanly a letter came out: parts and holes against what the letter should have ----
 const PARTS = { i: 2, j: 2, '!': 2, '?': 2, '"': 2, ':': 2, ';': 2 }, HOLES = { A: 1, B: 2, D: 1, O: 1, P: 1, Q: 1, R: 1, a: 1, b: 1, d: 1, e: 1, g: 1, o: 1, p: 1, q: 1, 0: 1, 4: 1, 6: 1, 8: 2, 9: 1, '&': 1 }, FREE = new Set(['g', 'a', '&', '4', 'Q', 'J']);
 const stack = new Int32Array(5120 * 4), mark = new Uint8Array(5120);
-export function flaws(map, ch) { mark.fill(0); let parts = 0, holes = 0;
-  for (let s = 0; s < 5120; s++) { if (mark[s]) continue; const ink = map[s] > T; let n = 0, edge = false, sp = 0; stack[sp++] = s; mark[s] = 1; while (sp) { const i = stack[--sp], x = i % 80, y = i / 80 | 0; n++; if (!x || !y || x === 79 || y === 63) edge = true;
+let holeLow = 0; export function flaws(map, ch) { mark.fill(0); holeLow = 0; let parts = 0, holes = 0;
+  for (let s = 0; s < 5120; s++) { if (mark[s]) continue; const ink = map[s] > T; let n = 0, edge = false, sp = 0, deep = 0; stack[sp++] = s; mark[s] = 1; while (sp) { const i = stack[--sp], x = i % 80, y = i / 80 | 0; n++; if (y > deep) deep = y; if (!x || !y || x === 79 || y === 63) edge = true;
       for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) { if ((!dx && !dy) || (ink && dx && dy)) continue; const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X > 79 || Y > 63) continue; const j = Y * 80 + X; if (!mark[j] && (map[j] > T) === ink) { mark[j] = 1; stack[sp++] = j; } } }
-    if (n < 2) continue; if (ink) parts++; else if (!edge) holes++; }
+    if (n < 2) continue; if (ink) parts++; else if (!edge) { holes++; holeLow = deep; } }
   const h = HOLES[ch] || 0; return Math.min(3, Math.abs(parts - (PARTS[ch] || 1))) + (FREE.has(ch) ? Math.max(0, holes - 2) : Math.min(3, Math.abs(holes - h))); }
 
 // Small letters must not turn into small capitals, and Q needs its tail: each is compared with the letter it must not look like.
@@ -118,10 +149,10 @@ function shapeOf(map) { let x0 = 99, x1 = -1, y0 = 99, y1 = -1; for (let y = 0; 
   for (let y = y0; y <= y1; y++) { line.fill(0); for (let x = x0; x <= x1; x++) { const v = map[y * 80 + x]; if (v > .02) for (let g = 0; g < GRID; g++) line[g] += v * X[x - x0][g]; } for (let a = 0; a < GRID; a++) { const q = Y[y - y0][a]; if (q > .001) for (let g = 0; g < GRID; g++) o[a * GRID + g] += q * line[g]; } }
   let s = 0, q = 0; for (const v of o) s += v / o.length; for (let i = 0; i < o.length; i++) { o[i] -= s; q += o[i] ** 2; } q = Math.sqrt(q) || 1; for (let i = 0; i < o.length; i++) o[i] /= q; return o; }
 // the shape of the letter that c must not look like, drawn with the same design and remembered until the design changes
-let last = null; const known = new Map(), WANTED = new Set(Object.values(TWIN).map(t => t[0]));
+let last = null; const fresh = z => { if (last !== z && !(last && last.every((v, i) => v === z[i]))) { known.clear(); shift.clear(); } last = z; }; const known = new Map(), WANTED = new Set(Object.values(TWIN).map(t => t[0]));
 /** Remember the letter just drawn if another one is compared with it, so it is not drawn twice. */
-export function keep(k, z, c) { const ch = CHARS[c]; if (!WANTED.has(ch)) return; if (last !== z) { last = z; known.clear(); } known.set(ch, shapeOf(k.map)); }
-export function twinOf(k, z, c) { const t = TWIN[CHARS[c]]; if (!t) return null; if (last !== z) { last = z; known.clear(); } if (!known.has(t[0])) { k.letter(CHARS.indexOf(t[0])); known.set(t[0], shapeOf(k.map)); } return known.get(t[0]); }
+export function keep(k, z, c) { const ch = CHARS[c]; if (!WANTED.has(ch)) return; fresh(z); known.set(ch, shapeOf(k.map)); }
+export function twinOf(k, z, c) { const t = TWIN[CHARS[c]]; if (!t) return null; fresh(z); if (!known.has(t[0])) { k.letter(CHARS.indexOf(t[0])); known.set(t[0], shapeOf(k.map)); } return known.get(t[0]); }
 
 // ---- even gaps: every letter gets the room its own shape needs ----
 const ROWS = 40, Y0 = -200, DY = 25;
@@ -160,8 +191,8 @@ export function pickThree(list) { const s = [...list].sort((a, b) => a.bad + a.r
   while (out.length < 3) { let best = null, top = -1e9; for (const c of s) { if (out.includes(c)) continue; const v = Math.min(...out.map(o => far(o, c))) - Math.max(0, c.bad - s[0].bad) * .45 - c.rank * .03; if (v > top) { top = v; best = c; } } out.push(best); } return out; }
 
 /** Accented letters and signs. hows: how each repaired letter was drawn. Returns outlines measured from the left edge of the letter they grow from. */
-export function drawSigns(m, k, z, chars, hows = {}, fx) { const make = signMaker(ch => { const c = CHARS.indexOf(ch), how = hows[c]; k.code.set(mixed(z, how)); k.letter(c); k.enlarge(); if (how && how.edge) { const d = how.edge - .45; for (let i = 0; i < k.big.length; i++) k.big[i] -= d; } }, k.big), out = [];
-  for (const ch of chars) { const g = make(ch); if (!g) continue; k.big.set(g.big); if (fx) EFFECTS[fx.fx](k.big, ch.charCodeAt(0), fx.seed, { stem: fx.stem }); out.push({ code: ch.charCodeAt(0), from: g.from, cs: outline(k, 0, g.left, fx && RAW.has(fx.fx)) }); } return out; }
+export function drawSigns(m, k, z, chars, hows = {}, fx, soft = 0) { const make = signMaker(ch => { const c = CHARS.indexOf(ch), how = hows[c]; T = how && how.edge || .45; ready(k, z, c, how)(); T = .45; if (how && how.edge) { const d = how.edge - .45; for (let i = 0; i < k.big.length; i++) k.big[i] -= d; } }, k.big), out = [];
+  for (const ch of chars) { const g = make(ch); if (!g) continue; k.big.set(g.big); if (fx) EFFECTS[fx.fx](k.big, ch.charCodeAt(0), fx.seed, { stem: fx.stem }); out.push({ code: ch.charCodeAt(0), from: g.from, cs: outline(k, 0, g.left, fx && RAW.has(fx.fx), soft) }); } return out; }
 /** Give the extra signs their place beside the 74 letters, after the gaps are set. */
 export function placeSigns(glyphs, signs, kerns) { const by = new Map(glyphs.map(g => [g.code, g])), left = g => Math.min(...g.cs.flat().map(p => p[0])), H = by.get(72), side = Math.max(24, (left(H) + H.adv - Math.max(...H.cs.flat().map(p => p[0]))) / 2 * .8), out = [];
   for (const s of signs) { if (!s.cs.length) continue; if (s.from) { const b = by.get(s.from.charCodeAt(0)), dx = b.cs.length ? left(b) : 0; for (const c of s.cs) for (const p of c) p[0] = Math.round(p[0] + dx); out.push({ code: s.code, adv: b.adv, cs: s.cs, from: b.code }); }
