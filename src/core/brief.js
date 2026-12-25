@@ -70,6 +70,7 @@ function vary(result, explicit) {
 }
 // ---- the words reader (understand.js) decides; the older composer still reads "like <font>", openness, squareness, stress and x-height ----
 let WORDS = new Words({ words: '', ranks: '', vals: '', phrases: {}, carrier: [], mood: [], remedy: [], empty: true }, FONT.known), ready = false, loadingWords = null; // direct words work at once; meanings and spelling join when the table is unpacked
+export const repaired = text => understand(text, WORDS, FONT).text; // the request with its misspellings put right
 export function warmWords() { return ready ? Promise.resolve() : loadingWords ||= (async () => {
   const bytes = Uint8Array.from(atob(PACKED), c => c.charCodeAt(0));
   const text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();

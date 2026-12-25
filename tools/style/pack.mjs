@@ -1,0 +1,5 @@
+// table.json -> src/core/style-data.js : words share beginnings, groups are two letters each, packed like words-data.js
+import fs from 'fs';import{deflateRawSync}from'zlib';const T=JSON.parse(fs.readFileSync('table.json','utf8'));const A='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const W=Object.keys(T.words).sort();let prev='',w=[],v=[];for(const x of W){let k=0;while(k<35&&x[k]&&x[k]===prev[k])k++;w.push(A[k]+x.slice(k));prev=x;const e=T.words[x];v.push(A[Math.round(e[0]*20)]+e[1].map(([g,y])=>A[g>>5]+A[g&31]+A[Math.max(1,Math.round(y*20))]).join(''))}
+const d={tags:T.tags,mood:T.mood,groups:T.groups,stop:T.stop.join(' '),looks:T.looks,words:w.join('\n'),vals:v.join(',')};
+const b=deflateRawSync(Buffer.from(JSON.stringify(d)),{level:9}).toString('base64');fs.writeFileSync('style-data.js',"// Made by tools/style: what words suggest about a font's style. Do not edit by hand.\nexport default '"+b+"';\n");console.log(W.length,'entries',(b.length/1024).toFixed(0),'KB');

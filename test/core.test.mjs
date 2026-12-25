@@ -321,3 +321,12 @@ test('the drawn looks appear only when the words call for them and write a real 
   }
   assert.deepEqual(drawnFor('a clean modern font for an app'), []);
 });
+
+test('the feel of a request weighs the whole phrase', async () => {
+  const { warmMood } = await import('../src/core/mood.js'), { feelOf, threeLooks } = await import('../src/engine/looks.js'), { interpretBrief } = await import('../src/core/brief.js'), { DEFAULT_PARAMS } = await import('../src/core/model.js');
+  await warmMood(); const has = (q, yes, no) => { const s = feelOf(q).score; for (const t of yes) assert.ok(s[t] >= .5, `${q}: ${t} is ${s[t]}`); for (const t of no) assert.ok(s[t] < .5, `${q}: ${t} is ${s[t]}`); };
+  has('not elegant, just fun', ['Pla'], ['Sop', 'For']); has('haunting piano recital', ['Sop', 'Cal'], ['Dis', 'Rug']); has('modern minimalist wedding', ['Cal'], ['For', 'Rug']); has('kids birthday party', ['Pla', 'Hap'], ['Bus']); has('fnacy scrpit for weddng', ['Fan', 'For'], ['Rug']); has('playful without being childish', ['Pla'], ['Chi']);
+  assert.equal(feelOf('something for the thing').empty, true); assert.ok(!feelOf('kids birthday party', new Set(['Pla'])).words.some(w => w[0] === 'Pla'));
+  const first = q => threeLooks({ ...DEFAULT_PARAMS, ...interpretBrief(q).settings }, q)[0];
+  assert.notEqual(first('haunting piano recital'), 'HandBlade'); assert.equal(first('scary horror movie'), 'HandBlade'); assert.equal(first('elegant wedding invitation'), 'HandScript');
+});
