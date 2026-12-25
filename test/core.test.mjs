@@ -330,3 +330,44 @@ test('the feel of a request weighs the whole phrase', async () => {
   const first = q => threeLooks({ ...DEFAULT_PARAMS, ...interpretBrief(q).settings }, q)[0];
   assert.notEqual(first('haunting piano recital'), 'HandBlade'); assert.equal(first('scary horror movie'), 'HandBlade'); assert.equal(first('elegant wedding invitation'), 'HandScript');
 });
+
+test('a follow-up about serifs or script changes which fonts are offered', async () => {
+  const { warmMood } = await import('../src/core/mood.js'), { threeLooks, askOf, askText } = await import('../src/engine/looks.js'), { interpretBrief } = await import('../src/core/brief.js');
+  await warmMood();
+  const serif = ['Fraunces', 'PlayfairDisplay', 'RobotoSerif', 'RobotoSlab'], hand = ['Caveat', 'DancingScript', 'HandScript', 'HandBrush'];
+  const start = q => ({ ...DEFAULT_PARAMS, ...interpretBrief(q).settings });
+  const then = (d, text) => { const p = interpretBrief(text, DEFAULT_PARAMS, { current: d }), next = { ...DEFAULT_PARAMS, ...p.settings, ask: d.ask }; next.ask = askOf(text, d, next, { refine: !!p.refine || !p.understood, heard: p.heard }); return next; };
+  let q = 'kids birthday party', d = then(start(q), 'add serifs');
+  assert.ok(threeLooks(d, q).every(k => serif.includes(k)), 'add serifs');
+  d = then(d, 'bolder'); assert.ok(threeLooks(d, q).every(k => serif.includes(k)), 'serifs are kept by the next change');
+  d = then(d, 'no serifs'); assert.ok(threeLooks(d, q).every(k => !serif.includes(k)), 'no serifs');
+  q = 'elegant wedding invitation'; d = start(q); assert.ok(threeLooks(d, q).some(k => hand.includes(k)));
+  const e = then(d, 'no script please'); assert.equal(e.monospaced, false); assert.ok(threeLooks(e, q).every(k => !hand.includes(k)), 'no script'); assert.match(askText(d.ask, e.ask), /No script/);
+  assert.ok(threeLooks(then(e, 'make it handwritten'), q).every(k => hand.includes(k)), 'handwritten again');
+  assert.equal(threeLooks(then(d, 'bolder'), q).join(), threeLooks(d, q).join(), 'a change of weight keeps the fonts');
+});
+
+test('a follow-up about the feel moves the feel, and one about shape leaves it alone', async () => {
+  const { warmMood } = await import('../src/core/mood.js'), { feelOf, askOf, feltText } = await import('../src/engine/looks.js'), { interpretBrief } = await import('../src/core/brief.js');
+  await warmMood();
+  const after = (q, ...list) => { let d = { ...DEFAULT_PARAMS, ...interpretBrief(q).settings }; for (const t of list) { const p = interpretBrief(t, DEFAULT_PARAMS, { current: d }), e = { ...d, ...p.settings }; e.ask = askOf(t, d, e, { refine: !!p.refine || !p.understood, heard: p.heard }); d = e; } return d.ask; };
+  const move = (q, tag, ...list) => feelOf(q, null, after(q, ...list)).score[tag] - feelOf(q).score[tag];
+  assert.ok(move('elegant wedding invitation', 'Fan', 'less fancy') < -.5);
+  assert.ok(move('elegant wedding invitation', 'Pla', 'more playful') > .5);
+  assert.ok(move('kids birthday party', 'Chi', 'too childish') < -.5);
+  assert.ok(move('kids birthday party', 'Chi', 'too childish', 'bolder') < -.5, 'the next change keeps the feel');
+  assert.match(feltText('wedding', null, after('wedding', 'less fancy')), /further from "fancy"/);
+  for (const t of ['bolder', 'too squished', 'thinner lines please', 'tilt it a little', 'more space between the letters', 'add serifs', 'too wide for my sign']) { const q = 'neighborhood bakery'; assert.deepEqual(feelOf(q, null, after(q, t)).score, feelOf(q).score, t); }
+});
+
+test('every feel button brings a new first font, and an unclear remark leaves the feel alone', async () => {
+  const { warmMood } = await import('../src/core/mood.js'), { feelButtons, tapFeel, threeLooks, askOf } = await import('../src/engine/looks.js'), { interpretBrief } = await import('../src/core/brief.js');
+  await warmMood();
+  for (const q of ['elegant wedding invitation', 'kids birthday party', 'law firm letterhead', 'scary horror movie', 'surf shop']) {
+    const d = { ...DEFAULT_PARAMS, ...interpretBrief(q).settings }, list = feelButtons(d, q, null), first = threeLooks(d, q)[0];
+    assert.ok(list.length >= 3 && list.length <= 6, q);
+    for (const b of list) assert.notEqual(threeLooks({ ...d, ask: tapFeel(d.ask, b.phrase) }, q)[0], first, `${q}: ${b.say}`);
+  }
+  const d = { ...DEFAULT_PARAMS, ...interpretBrief('surf shop').settings }, t = 'I would like it if people could smell the bread', p = interpretBrief(t, DEFAULT_PARAMS, { current: d });
+  assert.equal(askOf(t, d, { ...d, ...p.settings }, { refine: true, heard: p.heard }).feel, undefined);
+});

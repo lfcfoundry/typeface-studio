@@ -4,6 +4,12 @@ Copyright (c) 2026 LFC Foundry. MIT License.
 
 What changed in Typeface Studio, in plain words, newest first. The long version (tests and browsers for each change) is kept privately by the maintainers.
 
+## December 25 (later)
+- Typeface Studio is new from the ground up. Say what a font is for and three new fonts are drawn for your words, on your device.
+- Change a font with taps: bolder, thinner, wider, narrower, slanted, serifs, ten feels and seven finishes, with Undo.
+- Every font now has accented letters and signs.
+- Gone for now: project files, single-letter editing, font uploads and the matching Bold file. Work saved by the earlier app stays in your browser, but this one does not open it.
+
 ## December 25
 - Fonts are now picked by the feel of your whole request. The app shows the feel it read, and you can take any word away.
 

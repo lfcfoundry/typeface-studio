@@ -19,3 +19,7 @@ Caveat, Dancing Script, Playfair Display, Oswald, Baloo 2 and Josefin Sans (SIL 
 ## What words suggest about style
 
 The table in `src/core/style-data.js` is made by `tools/style/` from this project's own word groups. It uses word pairs from **WordNet 3.1**, copyright Princeton University, under the WordNet License <https://wordnet.princeton.edu/license-and-commercial-use>, and Google Fonts' style tags (`tags/all/families.csv` in <https://github.com/google/fonts>) to describe the bundled fonts. The sentence models used while building it (bge-base-en-v1.5, MIT; all-mpnet-base-v2, Apache 2.0) are not shipped.
+
+## The drawing model
+
+`next/model.bin.deflate`, `next/traits.bin` and `next/dirs.bin` were made by this project by training on and measuring 1,921 open fonts from [Google Fonts](https://github.com/google/fonts). No font file from there is included in the app.
