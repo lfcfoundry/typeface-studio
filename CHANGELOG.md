@@ -7,6 +7,7 @@ What changed in Typeface Studio, in plain words, newest first. The long version 
 ## December 25 (blackletter and joined script)
 - Ask for blackletter, gothic, old English or medieval letters and get three hand-drawn blackletter fonts.
 - Ask for script, cursive or a signature and get three joined script fonts that differ in slant, height and weight.
+- Ask for a playful, fun or kids script and get a round, bouncy hand with plain capitals.
 - The wording of your request changes how the hand-drawn letters are shaped.
 
 ## December 25 (smoother heavy fonts)

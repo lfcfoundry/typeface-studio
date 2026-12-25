@@ -36,10 +36,13 @@ const only = q => ONLY.find(([, r]) => r.test(q) && !new RegExp('\\b(no|not|with
 const WGHT = { HandScript: 400, HandBrush: 400, HandBlade: 400, HandGothic: 500 };
 const CUTS = { HandGothic: [{ pen: 24, angle: 40, sx: 1, tall: 1 }, { pen: 21, angle: 44, sx: .84, tall: 1.17 }, { pen: 30, angle: 36, sx: 1.06, tall: .94, thin: .3 }, { pen: 19, angle: 40, sx: 1.12, tall: 1.06 }],
   HandScript: [{ tall: 1, contrast: 1, slant: 0, sx: 1 }, { tall: 1.24, contrast: 1.4, slant: 5, sx: .93, w: -110 }, { tall: .78, contrast: .4, slant: -23, sx: 1.16, w: 50 }, { tall: 1.06, contrast: 1.12, slant: 10, sx: .82, w: -60 }] };
+// Cheerful requests get round, bouncy script with plain capitals instead of the pointed-pen wedding hands.
+const BOUNCY = [{ bounce: 1, contrast: .14, tall: .78, slant: -23, sx: 1.1, w: 100 }, { bounce: 1.6, contrast: .55, tall: .98, slant: -17, sx: .94, w: 0 }, { bounce: .6, contrast: .06, tall: .66, slant: -31, sx: 1.34, w: -70 }];
+const CHEER = /\b(playful|fun|funny|kids?|child\w*|toys?|bouncy|cheerful|happy|casual|friendly|birthday|candy|cute)\b/;
 /** one drawn version: the cut that suits the feel comes first, then nudged by the words themselves, so each request gets its own */
-function cut(id, q, want, n) { const set = CUTS[id]; if (!set) return { st: {}, sx: 1 }; const w = k => want['/Expressive/' + k] || 0, first = w('Loud') + w('Rugged') > 1 ? 2 : w('Sophisticated') + w('Fancy') > 1 ? 1 : w('Playful') + w('Happy') > 1 ? 2 : 0;
+function cut(id, q, want, n) { const cheer = id === 'HandScript' && CHEER.test(q.toLowerCase()), set = cheer ? BOUNCY : CUTS[id]; if (!set) return { st: {}, sx: 1 }; const w = k => want['/Expressive/' + k] || 0, first = cheer ? 0 : w('Loud') + w('Rugged') > 1 ? 2 : w('Sophisticated') + w('Fancy') > 1 ? 1 : w('Playful') + w('Happy') > 1 ? 2 : 0;
   let h = 2166136261; for (const c of q.toLowerCase() + '/' + n) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; const jit = k => ((h >>> k & 255) / 255 - .5) * 2, { sx, w: dw = 0, ...st } = set[(first + n) % set.length];
-  for (const [k, by, s] of [['pen', .06, 0], ['tall', .05, 8], ['contrast', .1, 16]]) if (st[k]) st[k] = +(st[k] * (1 + jit(s) * by)).toFixed(3); if (st.angle) st.angle = +(st.angle + jit(24) * 2).toFixed(1); if (st.slant != null) st.slant = +(st.slant + jit(24) * 2).toFixed(1);
+  for (const [k, by, s] of [['pen', .06, 0], ['bounce', .15, 12], ['tall', .05, 8], ['contrast', .1, 16]]) if (st[k]) st[k] = +(st[k] * (1 + jit(s) * by)).toFixed(3); if (st.angle) st.angle = +(st.angle + jit(24) * 2).toFixed(1); if (st.slant != null) st.slant = +(st.slant + jit(24) * 2).toFixed(1);
   return { st, dw, sx: +(sx * (1 + jit(4) * .04)).toFixed(3) }; }
 const newCard = o => ({ kind: 'ai', moves: { weight: 0, width: 0 }, lean: 0, fx: '', ...o });
 const usualOf = g => { const s = g.filter(x => /[a-zA-Z0-9]/.test(CHARS[x.c])); return { thick: med(s.map(x => x.thick)), ink: med(s.map(x => x.ink)), wob: Math.max(0, med(s.map(x => x.wob))) }; }; // wob: a font with serifs turns more on every letter

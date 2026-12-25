@@ -5,7 +5,7 @@ import { SCRIPT, BRUSH, BLADE, CAPS, COMMON } from './hand-glyphs.js';
 import { GOTHIC, nibShapes } from '../../next/nib.js';
 
 export const HAND = {
-  HandScript: { pen: 'script', own: SCRIPT, caps: CAPS, scale: 4, space: 70, gap: 0, x: 100, cap: 232, slant: 0.45, lift: 1.3, wght: 300, max: 1.9 },
+  HandScript: { pen: 'script', own: SCRIPT, caps: CAPS, scale: 4, space: 70, gap: 0, x: 100, cap: 232, slant: 0.45, lift: 1.3, wght: 300, max: 1.9, boldMax: 2.2 },
   HandBrush: { pen: 'brush', own: BRUSH, caps: CAPS, scale: 4.3, space: 52, gap: 13, x: 100, cap: 170, slant: 0.08, lift: 1, wght: 450, max: 1.35 },
   HandBlade: { pen: 'blade', own: BLADE, caps: CAPS, scale: 4.3, space: 56, gap: 13, x: 105, cap: 184, slant: 0, lift: 1.06, wght: 300, max: 1.6, boldMax: 2 },
   HandGothic: { pen: 'nib', own: GOTHIC, caps: CAPS, scale: 4.6, space: 44, gap: 8, x: 100, cap: 148, slant: 0, lift: 1, wght: 500, max: 1.3, boldMax: 1.55 },
@@ -125,17 +125,17 @@ const PUNCT_ALIAS = { '\u2019': "'", '\u2018': "'", '\u201c': '"', '\u201d': '"'
 const ACCENTED = 'ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝŸàáâãäåçèéêëìíîïñòóôõöùúûüýÿĄąĆćČčĘęĚěŃńŇňŘřŚśŠšŮůŹźŻżŽž';
 
 // What to draw for one character: { adv, strokes, rise, shared }, or null when the look has no drawing for it.
-export function drawing(look, ch) {
+export function drawing(look, ch, plain) {
   const alias = PUNCT_ALIAS[ch];
-  if (alias) return drawing(look, alias);
-  const own = look.own[ch] || (/[A-Z]/.test(ch) ? look.caps[ch] : null);
+  if (alias) return drawing(look, alias, plain);
+  const own = (plain && /[A-Z]/.test(ch) && look.caps[ch]) || look.own[ch] || (/[A-Z]/.test(ch) ? look.caps[ch] : null);
   if (own) return { adv: own[0], strokes: own.slice(1), shared: false };
   if (COMMON[ch]) return { adv: COMMON[ch][0], strokes: COMMON[ch].slice(1), shared: true };
-  if (ch === 'ł' || ch === 'Ł') { const base = drawing(look, ch === 'ł' ? 'l' : 'L'); const y = ch === 'ł' ? look.x * 1.05 : look.cap * 0.45;
+  if (ch === 'ł' || ch === 'Ł') { const base = drawing(look, ch === 'ł' ? 'l' : 'L', plain); const y = ch === 'ł' ? look.x * 1.05 : look.cap * 0.45;
     return { ...base, strokes: [...base.strokes, look.pen === 'script' ? `M${18} ${y - 12} L${58} ${y + 16}` : `M${2} ${y - 14} L${38} ${y + 14}`] }; }
   const [base, mark] = ch.normalize('NFD');
   if (!mark || !MARKS[mark]) return null;
-  const d = drawing(look, base);
+  const d = drawing(look, base, plain);
   if (!d) return null;
   const strokes = base === 'i' && mark !== '\u0328' ? d.strokes.slice(0, 1) : d.strokes; // no dot under the accent
   const capital = base !== base.toLowerCase(), below = mark === '\u0327' || mark === '\u0328';
@@ -155,7 +155,7 @@ export function handFont(base, names = {}) {
     copyright: names.copyright || '', license: names.license || '', unitsPerEm: 1000, ascender: 1050, descender: -520, capHeight: Math.min(cap, 950), xHeight: Math.round(look.x * k) });
   const chars = new Set([...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', ...Object.keys(COMMON), ...ACCENTED, ...Object.keys(PUNCT_ALIAS), 'ł', 'Ł']);
   for (const ch of chars) {
-    const g = drawing(look, ch);
+    const g = drawing(look, ch, style.bounce > 0);
     if (!g) continue;
     let seed = ch.codePointAt(0) * 7919 + 11;
     const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -165,11 +165,17 @@ export function handFont(base, names = {}) {
       : look.pen === 'script' ? penScript(d, weight * w, style) : look.pen === 'brush' ? penBrush(d, weight) : penBlade(d, weight, rnd, /[a-z]/.test(ch) ? 16.5 : 21);
     let contours = g.strokes.flatMap(d => draw(d, thin).map(c => c.map(p => ({ ...p, x: p.x * lift, y: p.y * lift }))));
     for (const m of g.marks || []) contours = contours.concat(draw(m.d, 0.85).map(c => c.map(p => ({ ...p, x: p.x + m.x * lift, y: p.y + (m.y > 100 ? 100 + (m.y - 100) * tall : m.y) }))));
-    const pad = look.gap / 2 + (look.pen === 'script' && g.shared ? 8 : 0);
+    // bouncy script: each small letter has its own height and hop, both fading out where letters join; capitals tip a little
+    if (style.bounce > 0 && /\p{L}/u.test(ch)) {
+      const b = style.bounce, u = (ch.normalize('NFD').codePointAt(0) * 7) % 11 / 10 - 0.5, w = g.adv * lift, small = ch === ch.toLowerCase();
+      contours = contours.map(c => c.map(p => { if (!small) return { ...p, x: p.x * 1.16 - p.y * u * 0.16 * b, y: p.y * 0.94 + (p.x - w / 2) * u * 0.14 * b };
+        const e = Math.sin(Math.PI * Math.min(1, Math.max(0, p.x / w))); return { ...p, y: 35 + (p.y - 35) * (1 + u * 0.34 * b * e) + u * 20 * b * e }; }));
+    }
+    const plain = style.bounce > 0 && /\p{Lu}/u.test(ch), pad = look.gap / 2 + (look.pen === 'script' && g.shared ? 8 : 0) + (plain ? 11 : 0);
     const out = contours.map(c => ({ closed: true, points: c.map(p => ({ x: Math.round(((p.x + pad) * across + p.y * lean) * k), y: Math.round(p.y * k), on: p.on })) }));
     let left = Infinity;
     for (const c of out) for (const p of c.points) if (p.x < left) left = p.x;
-    const advanceWidth = Math.max(0, Math.round((g.adv * lift * (look.pen === 'nib' ? nibShapes([], { pen: (style.pen || 24) * weight, wide }).wide : 1) + pad * 2) * across * k + track));
+    const advanceWidth = Math.max(0, Math.round((g.adv * (plain ? 1.16 : 1) * lift * (look.pen === 'nib' ? nibShapes([], { pen: (style.pen || 24) * weight, wide }).wide : 1) + pad * 2) * across * k + track));
     addGlyph(font, { name: glyphNameFor(ch.codePointAt(0)), unicodes: [ch.codePointAt(0)], advanceWidth, leftSideBearing: Number.isFinite(left) ? left : 0, contours: out });
   }
   font.glyphs.space.advanceWidth = Math.round(look.space * sx * k + track);
