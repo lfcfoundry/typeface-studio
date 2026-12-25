@@ -17,7 +17,7 @@ export const LOWER = {
   h: [72, tall(18), 'M18 80 L38 99 L54 85 L54 10 L46 -24 L32 -44'],
   i: [40, stem(20), 'M15 132 L27 120'],
   j: [40, 'M10 99 L21 88 L21 -30 L6 -52 L-10 -40', 'M16 132 L28 120'],
-  k: [62, tall(18), 'M18 82 L36 100 L50 86 L48 72 L24 56 L46 44 L46 13 L57 2'],
+  k: [68, tall(18), 'M18 82 L38 100 L56 86 L54 72 L24 56 L52 44 L52 13 L63 2'],
   l: [40, tall(20)],
   m: [112, stem(19), arch(19, 55), arch(55, 91)],
   n: [76, stem(19), arch(19, 55)],
@@ -37,7 +37,7 @@ export const LOWER = {
 
 // Capitals: a heavy upright or bowl, a hairline partner, and a curled lead-in.
 const lead = (x, y = 138) => `M${x - 18} ${y - 6} C${x - 12} ${y + 14} ${x + 4} ${y + 14} ${x + 14} ${y + 2}`;
-const spine = x => `h M${x + 14} 118 L${x + 14} 34`;
+const spine = x => `s M${x} 112 L${x} 40`;
 const post = (x, top = 138) => `M${x} ${top} L${x} 18 C${x} 6 ${x - 8} 0 ${x - 18} 6`;
 const belly = (x, r) => `M${x} 134 C${x + 26} 160 ${r} 140 ${r} 80 C${r} 30 ${x + 30} -8 ${x - 10} 4`;
 export const UPPER = {
@@ -101,10 +101,12 @@ function hull(p) {
 // style: pen (width), angle (degrees), wide (horizontal scale), tall (ascender and capital scale), thin (hairline share)
 export function gothic(ch, { pen = 24, angle = 40, wide = 1, tall: up = 1, thin = .22 } = {}) {
   const g = GOTHIC[ch]; if (!g) return null;
+  wide *= Math.max(1, pen / 24) ** .8;
   const a = angle * Math.PI / 180, cx = Math.cos(a), cy = Math.sin(a), k = .5 + wide * .5, shapes = [];
   const fit = ([x, y]) => [x * wide + pen * .2, y > 100 ? 100 + (y - 100) * up : y < 0 ? y * up : y];
   for (const path of g.slice(1)) {
-    const hair = path[0] === 'h', w = hair ? pen * thin : pen, t = pen * .09, pts = points(path).map(fit);
+    const side = path[0] === 's', hair = side || path[0] === 'h'; if (side && pen > 26) continue;
+    const w = hair ? pen * thin : pen, t = pen * .09, pts = points(path).map(fit).map(([x, y]) => [side ? x + pen * .95 : x, y]);
     const nib = ([x, y]) => [-1, 1].flatMap(i => [-1, 1].map(j => [x + i * cx * w / 2 - j * cy * t, y + i * cy * w / 2 + j * cx * t]));
     for (let i = 1; i < pts.length; i++) shapes.push(hull([...nib(pts[i - 1]), ...nib(pts[i])]));
   }
