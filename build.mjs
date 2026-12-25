@@ -1,21 +1,8 @@
-import { build } from 'esbuild';
-import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
-
-const root=resolve('.');
-const template=await readFile(resolve(root,'src/index.html'),'utf8');
-const css=await readFile(resolve(root,'src/studio.css'),'utf8');
-const dependencyLicense=await readFile(resolve(root,'node_modules/fontsketch/LICENSE'),'utf8');
-const worker=await build({entryPoints:[resolve(root,'src/worker/smooth-worker.js')],bundle:true,format:'iife',target:['es2020'],write:false,minify:true,define:{'process.env.NODE_ENV':'"production"'}});
-const workerSource=worker.outputFiles[0].text.replaceAll('</script','<\\/script');
-const bundled=await build({entryPoints:[resolve(root,'src/app.js')],bundle:true,format:'iife',target:['es2020'],write:false,legalComments:'inline',minify:true,loader:{'.wasm':'dataurl','.gz':'dataurl'},define:{'process.env.NODE_ENV':'"production"','__WORKER_SOURCE__':JSON.stringify(workerSource)}});
-const licenseHtml=dependencyLicense.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const licDir=resolve(root,'src/fonts/licenses'),licFiles=(await readdir(licDir)).filter(f=>f.endsWith('.txt')).sort();
-const fontNotice=`<details class="software-notice"><summary>Bundled font licenses · Roboto Flex, Roboto Serif, Roboto Mono, Fraunces, Nunito, Caveat, Dancing Script, Playfair Display, Oswald, Baloo 2, Josefin Sans (SIL OFL 1.1) and Roboto Slab (Apache 2.0)</summary>${(await Promise.all(licFiles.map(async f=>`<h4>${esc(f.replace('.txt',''))}</h4><pre>${esc(await readFile(resolve(licDir,f),'utf8'))}</pre>`))).join('')}</details>`;
-const notice=fontNotice+`<details class="software-notice"><summary>Bundled software notice · fontsketch 0.1.0 (MIT)</summary><pre>${licenseHtml}</pre></details>`;
-const html=template.replace(/\s*<link rel="stylesheet" href="\.\/studio\.css">/,()=>'\n  <style>\n'+css+'\n  </style>').replace(/\s*<script type="module" src="\.\/app\.js"><\/script>/,()=>'\n  <script>\n'+bundled.outputFiles[0].text+'\n  </script>').replace('</body>',()=>notice+'\n</body>');
-if(/(?:src|href)=["'](?:https?:|\/\/)|from\s*["']https?:/i.test(html)||/\b(?:fetch|XMLHttpRequest|WebSocket)\s*\(/i.test(bundled.outputFiles[0].text)||/\bimport\s*\(/.test(bundled.outputFiles[0].text))throw new Error('External runtime dependency or network API detected in release HTML.');
-await mkdir(resolve(root,'dist'),{recursive:true});
-await writeFile(resolve(root,'dist/typeface-studio.html'),html,'utf8');
-console.log(`Built dist/typeface-studio.html (${Buffer.byteLength(html).toLocaleString()} bytes).`);
+// npm run build -> dist/typeface-studio.html: one file, works offline and from disk
+import { build } from 'esbuild'; import { readFile, writeFile } from 'node:fs/promises';
+const at = f => new URL(f, import.meta.url).pathname, o = { bundle: true, format: 'iife', write: false, minify: true, target: 'es2022' }, esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const w = await build({ ...o, entryPoints: [at('next/worker.js')] }), a = await build({ ...o, entryPoints: [at('next/app.js')], loader: { '.wasm': 'binary', '.bin': 'binary', '.deflate': 'binary', '.gz': 'dataurl' }, define: { 'process.env.NODE_ENV': '"production"', __WORKER__: JSON.stringify(w.outputFiles[0].text) } }), js = a.outputFiles[0].text;
+if (/\b(?:fetch|XMLHttpRequest|WebSocket)\s*\(/i.test(js) || /\bimport\s*\(/.test(js)) throw new Error('The app must not reach the network.');
+const notice = `<details class="notice"><summary>Software notices</summary><p>The drawing model was trained by this project on open fonts from Google Fonts. No font from there is included.</p><p>fontsketch 0.1.0 (MIT)</p><pre>${esc(await readFile(at('node_modules/fontsketch/LICENSE'), 'utf8'))}</pre></details>`;
+const html = (await readFile(at('next/index.html'), 'utf8')).replace('<!--NOTICE-->', () => notice).replace('/*APP*/', () => js.replaceAll('</script', '<\\/script'));
+await writeFile(at('dist/typeface-studio.html'), html); console.log('Built dist/typeface-studio.html', Buffer.byteLength(html));

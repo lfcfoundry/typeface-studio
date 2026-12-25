@@ -3,23 +3,23 @@
 **At a glance**
 
 - **The problem:** Making a custom font normally means learning a professional font editor.
-- **What you get:** Describe a font in your own words, press one button, and get a TrueType font family to install.
+- **What you get:** Say what a font is for, and three new fonts are drawn for your words. Change one with taps, then download it.
 - **Safe by design:** One offline file, no account, nothing sent anywhere.
 
 ## What it is and how it works
 
-Typeface Studio turns a few words into a TrueType font family you can install. Type what you want ("a warm, friendly storybook font, not too heavy"), press **Make my font**, and see three clearly different fonts. Tap one, change it in your own words, and download it. The other tools are under **More tools**. It runs offline from one HTML file.
+Type what the font is for ("retro diner menu", "bold narrow sports poster") and press **Draw**. Tap the font you like to change its shape, feel or finish, and download it as a TrueType file.
 
-- **Reading your words.** A built-in reader repairs misspellings ("chuncky bubbel letters"), and understands plain wishes ("easy to read on a bus sign"), negation ("not too heavy"), degrees ("a bit bolder"), comparisons and "like <font name>". Follow-ups change the font you just made: "too heavy", "lose the serifs", "now slanted". It is a fixed table of about 52,000 words (152 KB) plus rules: no AI model runs in the page and nothing you type leaves it. Every change is listed with its reason, and each guess has an Undo. It also picks fonts by the feel of your whole request, shows the feel it read, and lets you take any word away. Three looks drawn by Typeface Studio itself (a joined script, a sign brush and a ragged blade) answer wedding, bakery and café, and horror words.
-- **Drawing the letters.** A pen engine draws a 98-glyph starter project (including .notdef) for quick editing. From the specimen warning, you can add the full 332-glyph Latin-focused set, including supported accented letters and symbols, to the project and editor. The pen engine offers Sans, Serif and Slab styles, Regular and Bold weights, automatic spacing and kerning; a pixel-grid style is also kept as an extra.
-- **Making the file.** The outlines are compiled to a TrueType font with fontsketch, and the same bytes are previewed and offered for download. Font building runs in a background worker.
-- **Fine control, when wanted.** Sliders for width, heights, stroke thickness and contrast, spacing, openness, squareness and stress angle, plus a glyph grid and editor.
+- **Reading your words.** A built-in reader repairs misspellings and scores the request on 53 styles, such as playful, vintage or businesslike. Outright wishes, such as "bold", "narrow", "thin" or "no serifs", are followed as asked.
+- **Drawing the letters.** A small drawing model (about 3 MB, inside the page) draws each letter. The app redraws letters that come out clogged, sets the gaps from each letter's shape, and adds 173 accented letters and signs.
+- **Changing a font.** Bolder, wider or more vintage moves the same design, so it keeps its character. Finishes are shadow, outline, worn, drips, stencil, pixels and soft corners.
+- **Making the file.** The outlines are written to a TrueType font on your device, with pair spacing.
 
-Limits: the generated repertoire is Latin-focused, not broad Unicode or other writing systems. It includes selected Latin-1 and Latin Extended characters, punctuation and symbols. Curved letters have many outline points, so hand-editing individual points is awkward. The Slab style is slow at heavy weights. It is not a professional font editor. Visual quality has been checked by eye in Chromium, Firefox and WebKitGTK on a desktop only; phones are untested.
+Limits: Latin letters only. One weight per download. Letter edges can be slightly uneven. Joined pen script comes from one hand-drawn alphabet, and blackletter is not drawn yet. Details: [next/README.md](next/README.md).
 
 ## Why it exists
 
-Most people who want a custom font have no design skills and no wish to learn a font editor. Typeface Studio aims for the fewest steps from an idea to a usable font: one box, one button, nothing sent anywhere, no account.
+Most people who want a custom font have no design skills and no wish to learn a font editor. Typeface Studio aims for the fewest steps from an idea to a usable font.
 
 ## Live demo and earlier contour prototype
 
@@ -38,11 +38,11 @@ The six linked TTFs are generated prototype artifacts. In the current environmen
 
 ## Run
 
-Open `dist/typeface-studio.html` directly in a current browser. The same file can be hosted on GitHub Pages. The build has no runtime network, server, service worker or external-asset requirement. Browser storage may be restricted for `file://`; download the project JSON for portable recovery.
+Open `dist/typeface-studio.html` directly in a current browser. The same file can be hosted on GitHub Pages. It needs no network, server or service worker. The last three fonts are remembered in the browser; download a font to keep it.
 
 ## Speed report and error log
 
-Five quick taps in the top-left corner open two buttons: Save speed report and Save error log. Each saves a small Markdown file on the device; nothing is sent anywhere. This uses the shared field-report 1.1.1 module from JS-modules (vendored in `src/vendor/`). Timed steps: generating glyphs, building each font, unpacking the mood tables.
+Five quick taps in the top-left corner open two buttons: Save speed report and Save error log. Each saves a small Markdown file on the device; nothing is sent anywhere. This uses the shared field-report 1.1.1 module from JS-modules (vendored in `src/vendor/`). Timed steps: drawing a font, changing it, and adding accents and signs.
 
 ## Develop
 
@@ -52,7 +52,7 @@ npm test
 npm run build
 ```
 
-The production source is modular under `src/`. `npm run build` bundles JavaScript and CSS into `dist/typeface-studio.html`.
+The app is in `next/`. It uses the request reader and the hand-drawn looks in `src/`. `npm run build` bundles everything into `dist/typeface-studio.html`. The rest of `src/` belongs to the earlier app (0.1.0), which is no longer built.
 
 The isolated contour prototype has its own source, tests, and build:
 
@@ -67,9 +67,7 @@ The prototype benchmark currently uses 20 hand-annotated cases. In the latest ru
 
 ## Exporter and scope
 
-The application uses fontsketch 0.1.0 (MIT) to compile TrueType `glyf`/`loca` outlines and SFNT tables. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Its offline phrase interpreter controls width, stroke weight, contrast, rounded contours, spacing, simple block-serif additions, and fixed-pitch metrics. The default letters now come from the pen engine described above; the pixel row-grid engine remains an option. Humanist construction, historical type subfamilies, adjustable counter shapes, bracketed serifs, and expressive display forms are disclosed as approximations or unsupported. It exports static Regular and Bold fonts; it is not a professional outline editor or broad Unicode font production system.
-
-Project files use schema version 1 and are portable JSON. IndexedDB autosave is best-effort; project download/import is the cross-origin and cross-device backup path.
+The app writes its own TrueType files for drawn fonts. The three hand-drawn looks are compiled with fontsketch 0.1.0 (MIT). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## GitHub Pages
 

@@ -78,7 +78,7 @@ export function understand(raw, words, schema, { follow = false } = {}) {
       if (h.o.need && mode === 'yes' && !/\b(more|extra|add|added|increase|raise|up|bump|higher|greater|with|some|needs?)\b[^,]*$/.test(near)) continue;
       heard.push({ words: h.t, mode, concept: !!h.con });
       if (h.con) { concepts.push(h.t); const carry = words.carrier.has(h.t) || words.carrier.has(words.stems(h.t)[1]), mood = words.mood.has(h.t) || words.stems(h.t).some(x => words.mood.has(x)); const g = (k > 1 ? 1.25 : k < 1 ? 0.6 : 1) * (mode === 'yes' ? 1 : mode === 'flip' ? -0.9 : mode === 'no' ? -0.6 : -0.55);
-        for (const [a, v] of h.con) { if (g < 0 && (Math.abs(v) < 0.4 || (a === 'f' && v < 0 && v > -0.75))) continue; if (follow && a === 'f' && Math.abs(v) < 0.65) continue; if (g < 0 && mode !== 'flip' && !schema.bool.has(a) && a !== 'c') { if (v) cap[a] ??= Math.sign(v); continue; } (ev[a] ||= []).push([v * g, h.t, carry, mood, g < 0]); } continue; }
+        for (const [a, v] of h.con) { if (g < 0 && v < 0 && (a === 'm' || a === 'i')) continue; if (g < 0 && (Math.abs(v) < 0.4 || (a === 'f' && v < 0 && v > -0.75))) continue; if (follow && a === 'f' && Math.abs(v) < 0.65) continue; if (g < 0 && mode !== 'flip' && !schema.bool.has(a) && a !== 'c') { if (v) cap[a] ??= Math.sign(v); continue; } (ev[a] ||= []).push([v * g, h.t, carry, mood, g < 0]); } continue; }
       direct++; const b = schema.bool.has(h.ax), sg = mode === 'flip' ? -h.v : h.v;
       if (mode === 'cap' && !b) { if (follow) { set[h.ax] = { v: -h.v, k: 0.5, because: h.t, ci }; } else cap[h.ax] = h.v; continue; }
       if (mode === 'no' && !b && !schema.opposite.has(h.ax)) { if (follow) set[h.ax] = { v: -h.v, k: 0.7, because: h.t, ci }; else cap[h.ax] = h.v; continue; }
