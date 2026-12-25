@@ -4,6 +4,9 @@ Copyright (c) 2026 LFC Foundry. MIT License.
 
 What changed in Typeface Studio, in plain words, newest first. The long version (tests and browsers for each change) is kept privately by the maintainers.
 
+## December 25 (smoother heavy fonts)
+- Heavy fonts have calmer edges, fewer pinholes, and clearer shapes for letters like 4, t and &.
+
 ## December 25 (better letters)
 - Letters fit together better: no more small letters that look like capitals, broken 4s, or letters much thicker or thinner than their neighbors.
 - The Bold preview now also shows when you tap Download Bold right away.

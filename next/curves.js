@@ -1,9 +1,16 @@
 // Clean letter edges: finds the straight sides, true corners and smooth curves in a traced outline and draws each as what it is.
 const hyp = Math.hypot, STEP = 2;
+// Heavy letters come out of the drawing with bumps along their sides. This evens them out between the true corners, which stay where they are.
+const NEAR = 7;
+function calm(X, Y, n, soft) { const w = i => ((i % n) + n) % n, sharp = new Float32Array(n), room = new Float32Array(n).fill(1e9); for (let i = 0; i < n; i++) { const a = w(i - NEAR), b = w(i + NEAR), ux = X[i] - X[a], uy = Y[i] - Y[a], vx = X[b] - X[i], vy = Y[b] - Y[i]; sharp[i] = Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)); }
+  for (let i = 0; i < n; i++) { if (sharp[i] < 1.0) continue; let top = true; for (let k = -NEAR; k <= NEAR && top; k++) if (sharp[w(i + k)] > sharp[i] || (k < 0 && sharp[w(i + k)] === sharp[i])) top = false; if (top) room[i] = 0; }
+  for (let t = 0; t < 2; t++) { for (let i = 0; i < n; i++) room[i] = Math.min(room[i], room[w(i - 1)] + STEP); for (let i = n - 1; i >= 0; i--) room[i] = Math.min(room[i], room[w(i + 1)] + STEP); }
+  const A = X.slice(), B = Y.slice(); for (let i = 0; i < n; i++) { const g = Math.min(soft, room[i] * .45) / STEP; if (g < .6) continue; const r = Math.min(n >> 1, Math.ceil(g * 2.3)); let x = 0, y = 0, s = 0; for (let k = -r; k <= r; k++) { const v = Math.exp(-k * k / (2 * g * g)), j = w(i + k); x += A[j] * v; y += B[j] * v; s += v; } X[i] = x / s; Y[i] = y / s; } }
 /** p: flat list of traced points (8 to a map dot, closed). Returns [[x, y, onCurve], ...] or null when the shape is too small to read. */
-export function clean(p, tidy = true) {
+export function clean(p, tidy = true, soft = 0) {
   let n0 = p.length / 2, L = 0; const at = [0]; for (let i = 0; i < n0; i++) { const j = (i + 1) % n0; L += hyp(p[j * 2] - p[i * 2], p[j * 2 + 1] - p[i * 2 + 1]); at.push(L); } const n = Math.round(L / STEP); if (n < 14) return null;
   let X = new Float64Array(n), Y = new Float64Array(n); for (let i = 0, k = 0; i < n; i++) { const d = i * L / n; while (at[k + 1] < d) k++; const u = (d - at[k]) / (at[k + 1] - at[k] || 1), j = (k + 1) % n0; X[i] = p[k * 2] + (p[j * 2] - p[k * 2]) * u; Y[i] = p[k * 2 + 1] + (p[j * 2 + 1] - p[k * 2 + 1]) * u; }
+  if (soft) calm(X, Y, n, Math.min(soft, L / 26));
   const w = i => ((i % n) + n) % n, P = i => [X[w(i)], Y[w(i)]];
   const turn = (a, b) => Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]);
   let spin = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n; spin += X[i] * Y[j] - X[j] * Y[i]; }
