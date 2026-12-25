@@ -15,7 +15,7 @@ Type what the font is for ("retro diner menu", "bold narrow sports poster") and 
 - **Changing a font.** Bolder, wider or more vintage moves the same design, so it keeps its character. Finishes are shadow, outline, worn, drips, stencil, pixels and soft corners.
 - **Making the file.** The outlines are written to a TrueType font on your device, with pair spacing.
 
-Limits: Latin letters only. One weight per download. Letter edges can be slightly uneven. Joined pen script comes from one hand-drawn alphabet, and blackletter is not drawn yet. Details: [next/README.md](next/README.md).
+Limits: Latin letters only. One weight per download. Some letter shapes can still look a little odd. Joined pen script comes from one hand-drawn alphabet, and blackletter is not drawn yet. Details: [next/README.md](next/README.md).
 
 ## Why it exists
 
