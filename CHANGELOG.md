@@ -4,6 +4,10 @@ Copyright (c) 2026 LFC Foundry. MIT License.
 
 What changed in Typeface Studio, in plain words, newest first. The long version (tests and browsers for each change) is kept privately by the maintainers.
 
+## December 25 (better letters)
+- Letters fit together better: no more small letters that look like capitals, broken 4s, or letters much thicker or thinner than their neighbors.
+- The Bold preview now also shows when you tap Download Bold right away.
+
 ## December 25 (matching Bold)
 - Every font that is not already very heavy now has a matching Bold. See it under the font you pick, then tap Download Bold.
 - Fixed: some heavy fonts had one or two letters that were too thin.
