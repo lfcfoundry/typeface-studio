@@ -14,9 +14,11 @@ Type what the font is for ("retro diner menu", "bold narrow sports poster") and 
 - **Drawing the letters.** A small drawing model (about 3 MB, inside the page) draws each letter. The app redraws letters that come out clogged, sets the gaps from each letter's shape, and adds 173 accented letters and signs.
 - **Changing a font.** Bolder, wider or more vintage moves the same design, so it keeps its character. Finishes are shadow, outline, worn, drips, stencil, pixels and soft corners.
 - **A matching Bold.** The same design is drawn again, only heavier, and downloads as its own file. With both installed, the B button in other apps uses it.
+- **Changing one letter.** Tap a letter and pick from up to six other shapes for it. Not yet for the hand-drawn fonts.
+- **Keeping your work.** The app remembers your last three fonts. **Save file** keeps them in a small file, and **Open file** brings back the same fonts.
 - **Making the file.** The outlines are written to a TrueType font on your device, with pair spacing.
 
-Limits: Latin letters only. Two weights at most: the font and its matching Bold. Some letter shapes can still look a little odd. Joined pen script comes from one hand-drawn alphabet, and blackletter is not drawn yet. Details: [next/README.md](next/README.md).
+Limits: Latin letters only. Two weights at most: the font and its matching Bold. Some letter shapes can still look a little odd. Joined pen script and blackletter are drawn by rule from hand-made letter paths. Details: [next/README.md](next/README.md).
 
 ## Why it exists
 

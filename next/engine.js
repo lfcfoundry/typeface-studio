@@ -85,6 +85,13 @@ export function repairLetter(m, k, z, base, usual, donors, fx, heavier) { const 
     let p = clogged({ c, ...l }, usual) + (heavy ? (Math.abs(l.top - base.top) + Math.abs(l.low - base.low)) * .35 : Math.max(0, Math.abs(l.top - base.top) - 1.5) * .2) + (i + 1) * .03; if (p >= cost - .15 || (heavy && Math.abs(l.top - base.top) + Math.abs(l.low - base.low) > 1)) return; /* a mended letter keeps its height */ let lines = null;
     if (heavy) { const room = roomOf(k.map, w.fat || 0); if (w.core) { k.enlarge(); holes = open(trace(k.big, k.seen, room)); } go(); lines = trace(k.big, k.seen, room); const turns = wobble(lines, c); p += rough(turns, c, usual.wob) + (usual.wob > .3 ? Math.max(0, Math.min(usual.wob, base.wob) - turns - .3) * 1.5 : 0) /* serifs must stay */ + (w.core ? Math.abs(open(lines) - holes) * 2 : 0); if (p >= cost - .15) return; }
     cost = p; best = w; done = heavy ? finished(m, k, z, c, { ...w, ...fx, soft }, l, fx ? null : lines) : null; }); T = .45; return best ? { ...(done || drawLetter(m, k, z, c, { ...best, ...fx, soft })), fixed: 1 } : null; }
+/** Other ways to draw one letter, for "Change one letter": lean toward or away from one of the design's helper fonts, or take a finer or fuller edge. Saved files keep only the number, so the order must never change. */
+export const RECIPES = [{ n: 0, by: .4 }, { n: 1, by: .4 }, { n: 2, by: .4 }, { n: 0, by: .8 }, { n: 1, by: .8 }, { n: 2, by: .8 }, { n: 0, by: -.4 }, { n: 1, by: -.4 }, { n: 2, by: -.4 }, { edge: .36 }, { edge: .58 }];
+export function redraw(m, k, z, c, i, donors, usual, heavier, fx) {
+  const r = RECIPES[i]; let how = { edge: r.edge };
+  if (r.by) { let to = donors[r.n % donors.length]; if (heavier && !LEAN.has(CHARS[c])) { fresh(z); T = .45; k.code.set(mixed(z, { to, by: r.by })); k.letter(c); const q = judge(k, c, null).ink / usual.ink; if (q < .92 || q > 1.09) { const v = Math.max(-3, Math.min(3, Math.log(1 / q) * 6)); to = to.map((x, j) => x + heavier[j] * v / r.by); } } how = { to, by: r.by }; } // the helper is moved to this font's weight
+  return drawLetter(m, k, z, c, { ...how, ...fx });
+}
 const open = lines => lines.filter(p => { let a = 0; for (let i = 0, n = p.length; i < n; i += 2) a += p[i] * p[(i + 3) % n] - p[(i + 2) % n] * p[i + 1]; return Math.abs(a / 2) > 5 * S * S; }).length; // parts and openings large enough to see
 const shift = new Map(), MIDDLE = CHARS.indexOf('n'); // how far each helper font is moved for a heavy design, always measured on the n so the same request draws the same font every time
 // How many full turns the edge of each letter usually makes. A bumpy edge makes more.
