@@ -132,7 +132,7 @@ const SAMPLES = [[/blackletter|fraktur|gothic|medieval|tavern|old english/, 'The
 // ---- remember the work between visits ----
 const snapshot = () => ({ v: 1, q: S.q, words: S.words, sel: S.sel, page: S.page, cards: S.cards.map(c => { const o = again(c, {}); if (o.z) { o.z = [...o.z]; o.donors = o.donors.map(d => [...d]); } return o; }) }); // every number is kept in full, so a font comes back exactly
 // Saving is save-kit (from JS-modules): checked writes, a backup slot and a second copy in the browser's own database, which also survives a crash and a full storage box.
-let kit; const store = () => kit ||= SaveKit.create({ key: KEY, prefix: 'TS1', stamp: 'sat', durable: true, afterValidate: (c, raw) => raw.cleared || usable(raw) ? raw : null });
+let kit; const store = () => kit ||= SaveKit.create({ key: KEY, prefix: 'TS1', stamp: 'sat', durable: true, pick: () => false, afterValidate: (c, raw) => raw.cleared || usable(raw) ? raw : null });
 const notKept = () => wait(false, 'This browser is not keeping your fonts. Use Save file to keep them.');
 function keepIt(d) { if (!store().save(d)) store().flushed().then(ok => { if (!ok) notKept(); }); }
 function save() { keepIt(snapshot()); }
