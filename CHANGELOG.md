@@ -4,6 +4,10 @@ Copyright (c) 2026 LFC Foundry. MIT License.
 
 What changed in Typeface Studio, in plain words, newest first. The long version (tests and browsers for each change) is kept privately by the maintainers.
 
+## December 31 (0.5.1)
+- Your fonts are now kept if the browser crashes just after a change, and when its storage is full.
+- A damaged save is replaced by the last good one, and you are told.
+
 ## December 31 (0.5.0)
 - Save your three fonts to a file, and open it on this or another computer to get the same fonts back.
 - Change one letter: tap it, then pick from up to six other shapes. Undo brings the old one back. Not yet for the hand-drawn fonts.
