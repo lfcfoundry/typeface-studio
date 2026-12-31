@@ -4,6 +4,10 @@ Copyright (c) 2026 LFC Foundry. MIT License.
 
 What changed in Typeface Studio, in plain words, newest first. The long version (tests and browsers for each change) is kept privately by the maintainers.
 
+## December 31 (0.5.0)
+- Save your three fonts to a file, and open it on this or another computer to get the same fonts back.
+- Change one letter: tap it, then pick from up to six other shapes. Undo brings the old one back. Not yet for the hand-drawn fonts.
+
 ## December 31 (0.4.1)
 - Fixed: the words you type in the sample box are still there when you reopen the page.
 
