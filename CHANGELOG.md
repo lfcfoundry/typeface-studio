@@ -4,6 +4,9 @@ Copyright (c) 2026 LFC Foundry. MIT License.
 
 What changed in Typeface Studio, in plain words, newest first. The long version (tests and browsers for each change) is kept privately by the maintainers.
 
+## January 2 (0.6.0)
+- Letters have straighter strokes and smoother curves, with fewer small bumps and elbows. Drawing takes about a tenth longer.
+
 ## December 31 (0.5.1)
 - Your fonts are now kept if the browser crashes just after a change, and when its storage is full.
 - A damaged save is replaced by the last good one, and you are told.

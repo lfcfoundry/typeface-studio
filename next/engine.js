@@ -1,4 +1,5 @@
 import { clean } from './curves.js';
+import { straighten } from './straighten.js';
 import { signMaker } from './signs.js';
 import { EFFECTS } from './effects.js';
 // The letter-drawing model in a page: scores -> design code -> letter shapes -> outlines -> a real font file.
@@ -60,7 +61,7 @@ const area = c => { let a = 0; for (let i = 0; i < c.length; i++) { const [x, y]
 export function outline(k, lsb, ref, plain, soft, lines = trace(k.big, k.seen)) {
   let cs = lines.map(p => { const v = plain ? null : clean(p, true, soft); return v ? v.map(q => [q[0], -q[1], q[2]]) : simplify(p, 1.6); }).filter(c => c.length >= 3).map(c => [c, area(c)]).filter(c => Math.abs(c[1]) > 1.2 * S * S); if (soft > 3 && cs.length > 2) { const holes = cs.filter(c => Math.abs(c[1]) > 4 * S * S); if (holes.length > 1) cs = holes; } // a pinhole beside a real opening is filled if (!cs.length) return [];
   const main = cs.reduce((a, b) => Math.abs(b[1]) > Math.abs(a[1]) ? b : a); cs = cs.map(c => main[1] > 0 ? c[0].reverse() : c[0]); let left = 1e9; for (const c of cs) for (const p of c) left = Math.min(left, p[0]); if (ref != null) { left = ref; lsb = 0; }
-  return cs.map(c => { const q = c.map(([x, y, on]) => [((x - left) / S) * U + lsb * 1000, (y / S + 2 + .70 * 64) * U, on]), n = q.length; if (q[0][2] !== undefined) return q.map(p => [Math.round(p[0]), Math.round(p[1]), p[2]]);
+  return cs.map(c => { const q = c.map(([x, y, on]) => [((x - left) / S) * U + lsb * 1000, (y / S + 2 + .70 * 64) * U, on]), n = q.length; if (q[0][2] !== undefined) return straighten(q.map(p => [Math.round(p[0]), Math.round(p[1]), p[2]]));
     return q.map((p, i) => { const a = q[(i + n - 1) % n], b = q[(i + 1) % n], ax = p[0] - a[0], ay = p[1] - a[1], bx = b[0] - p[0], by = b[1] - p[1]; return [Math.round(p[0]), Math.round(p[1]), (ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by) + 1e-9) < .6 ? 1 : 0]; }); });
 }
 const RAW = new Set(['worn', 'drips', 'pixels']); // finishes whose rough edge is the point
