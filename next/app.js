@@ -4,7 +4,7 @@ import { openModel, chooseDesigns, pickThree, moved, BOLD, pickBold, toward, don
 import { ACCENTED, SIGNS } from './signs.js';
 import { interpretBrief, warmWords, repaired } from '../src/core/brief.js'; import { warmMood } from '../src/core/mood.js';
 import { feelOf, drawnFor, nameFor } from '../src/engine/looks.js'; import { TAGS } from '../tools/style/groups.mjs';
-import SaveKit from '../src/vendor/save-kit.cjs'; import FieldReport from '../src/vendor/field-report.cjs'; const fr = FieldReport.start({ name: 'typeface-studio', version: '0.5.1', frames: false });
+import SaveKit from '../src/vendor/save-kit.cjs'; import FieldReport from '../src/vendor/field-report.cjs'; const fr = FieldReport.start({ name: 'typeface-studio', version: '0.6.0', frames: false });
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), KEY = 'typeface-studio-drawn', ALL = [...CHARS].map((_, i) => i), PROBE = [...'AaRrGgMmEeSkzJ425'].map(c => CHARS.indexOf(c)), stats = window.__stats = {};
 const GROUPS = Array.from({ length: 6 }, () => []), low = i => CHARS[i].toLowerCase().replace('q', 'o'); [...new Set(ALL.map(low))].forEach((l, i) => GROUPS[i % 6].push(...ALL.filter(c => low(c) === l))); // a small letter goes to the same helper as its capital, and Q as O
 const S = { q: '', words: '', cards: [], sel: -1, page: 0, past: [] }; stats.S = S; let model, dirs, workers = [], serial = 0, turn = 0, busy = 0, faceNo = 0; const waits = new Map();
